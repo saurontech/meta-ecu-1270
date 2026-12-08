@@ -10,6 +10,7 @@ SRC_URI:append:j722s-ecu1270 = " file://0002-modify-dts-for-ecu1270.patch "
 SRC_URI:append:j722s-ecu1270 = " file://0003-add-ddr-config-for-4g-version.patch "
 SRC_URI:append:j722s-ecu1270 = " file://0004-addd-dtsi-for-2G-DDR-used-by-sunday-powers.patch "
 SRC_URI:append:j722s-ecu1270 = " file://0005-enable-phy-on-u-boot-for-SI-testing.patch "
+SRC_URI:append:j722s-ecu1270 = " file://0006-ecu1270-cxmt-4G-DDR-support.patch "
 
 # Platform baseline — always. Sets default bootcmd = run normal_bootcmd.
 SRC_URI:append:j722s-ecu1270 = " file://board-base.cfg "
