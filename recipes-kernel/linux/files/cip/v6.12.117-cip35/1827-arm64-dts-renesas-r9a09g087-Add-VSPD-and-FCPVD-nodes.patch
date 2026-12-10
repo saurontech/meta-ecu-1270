@@ -1,0 +1,54 @@
+From 85faceaff6288fb643809c27aed23d8ca0c02e75 Mon Sep 17 00:00:00 2001
+From: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Date: Mon, 9 Nov 2026 12:14:48 +0000
+Subject: [PATCH 1827/1852] arm64: dts: renesas: r9a09g087: Add VSPD and FCPVD
+ nodes
+
+commit 58e45a8c713730de22e0c1e4d9744b424bf4124f upstream.
+
+Add VSPD and FCPVD nodes to RZ/N2H SoC DTSI.
+
+Signed-off-by: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Reviewed-by: Geert Uytterhoeven <geert+renesas@glider.be>
+Link: https://patch.msgid.link/20260615115455.1412098-4-prabhakar.mahadev-lad.rj@bp.renesas.com
+Signed-off-by: Geert Uytterhoeven <geert+renesas@glider.be>
+Signed-off-by: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Signed-off-by: Nobuhiro Iwamatsu <nobuhiro.iwamatsu.x90@mail.toshiba>
+Reviewed-by: Pavel Machek <pavel@nabladev.com>
+---
+ arch/arm64/boot/dts/renesas/r9a09g087.dtsi | 22 ++++++++++++++++++++++
+ 1 file changed, 22 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/renesas/r9a09g087.dtsi b/arch/arm64/boot/dts/renesas/r9a09g087.dtsi
+index 82167083bb158..05fc3f92ca437 100644
+--- a/arch/arm64/boot/dts/renesas/r9a09g087.dtsi
++++ b/arch/arm64/boot/dts/renesas/r9a09g087.dtsi
+@@ -1272,6 +1272,28 @@ sdhi1_vqmmc: vqmmc-regulator {
+ 				status = "disabled";
+ 			};
+ 		};
++
++		fcpvd: fcp@920d0000 {
++			compatible = "renesas,r9a09g087-fcpvd", "renesas,fcpv";
++			reg = <0 0x920d0000 0 0x10000>;
++			clocks = <&cpg CPG_CORE R9A09G087_CLK_PCLKAH>,
++				 <&cpg CPG_MOD 1204>,
++				 <&cpg CPG_CORE R9A09G087_LCDC_CLKD>;
++			clock-names = "aclk", "pclk", "vclk";
++			power-domains = <&cpg>;
++		};
++
++		vspd: vsp@920e0000 {
++			compatible = "renesas,r9a09g087-vsp2", "renesas,r9a07g044-vsp2";
++			reg = <0 0x920e0000 0 0x8000>;
++			interrupts = <GIC_SPI 780 IRQ_TYPE_LEVEL_HIGH>;
++			clocks = <&cpg CPG_CORE R9A09G087_CLK_PCLKAH>,
++				 <&cpg CPG_MOD 1204>,
++				 <&cpg CPG_CORE R9A09G087_LCDC_CLKD>;
++			clock-names = "aclk", "pclk", "vclk";
++			power-domains = <&cpg>;
++			renesas,fcp = <&fcpvd>;
++		};
+ 	};
+ 
+ 	stmmac_axi_setup: stmmac-axi-config {

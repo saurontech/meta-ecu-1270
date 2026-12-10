@@ -1,0 +1,199 @@
+From 3a50eac8b30fcbe2c6b766cefc4d58f68258e8a4 Mon Sep 17 00:00:00 2001
+From: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Date: Mon, 9 Nov 2026 12:14:50 +0000
+Subject: [PATCH 1829/1852] arm64: dts: renesas: rzt2h-n2h-evk: Use consistent
+ switch notation
+
+commit 110a97dd044ab70ad9d1e9b67acdf4db5703f87c upstream.
+
+The switch comments in the board DT files use inconsistent notation,
+with some references written as "SWx-y" and others as "SWx[y]" (and
+"DSWx-y"/ DSWx[y] for the DIP switches on the RZ/N2H EVK).
+
+Standardise on the "SWx[y]" / "DSWx[y]" form throughout both files so
+switch references use a consistent notation.
+
+Signed-off-by: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Reviewed-by: Geert Uytterhoeven <geert+renesas@glider.be>
+Link: https://patch.msgid.link/20260819183829.3953529-2-prabhakar.mahadev-lad.rj@bp.renesas.com
+Signed-off-by: Geert Uytterhoeven <geert+renesas@glider.be>
+Signed-off-by: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Signed-off-by: Nobuhiro Iwamatsu <nobuhiro.iwamatsu.x90@mail.toshiba>
+Reviewed-by: Pavel Machek <pavel@nabladev.com>
+---
+ .../dts/renesas/r9a09g077m44-rzt2h-evk.dts    | 18 ++++++++---------
+ .../dts/renesas/r9a09g087m44-rzn2h-evk.dts    | 20 +++++++++----------
+ 2 files changed, 19 insertions(+), 19 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/renesas/r9a09g077m44-rzt2h-evk.dts b/arch/arm64/boot/dts/renesas/r9a09g077m44-rzt2h-evk.dts
+index 89f3258b8bf6f..aad6ebab4a17e 100644
+--- a/arch/arm64/boot/dts/renesas/r9a09g077m44-rzt2h-evk.dts
++++ b/arch/arm64/boot/dts/renesas/r9a09g077m44-rzt2h-evk.dts
+@@ -64,7 +64,7 @@ keys {
+ 		compatible = "gpio-keys";
+ 
+ #if (!SD1_MICRO_SD)
+-		/* SW2-3: OFF */
++		/* SW2[3]: OFF */
+ 		key-1 {
+ 			interrupts-extended = <&pinctrl RZT2H_GPIO(8, 6) IRQ_TYPE_EDGE_FALLING>;
+ 			linux,code = <KEY_1>;
+@@ -95,7 +95,7 @@ leds {
+ 		compatible = "gpio-leds";
+ 
+ 		led-0 {
+-			/* SW8-9: ON, SW8-10: OFF */
++			/* SW8[9]: ON, SW8[10]: OFF */
+ 			gpios = <&pinctrl RZT2H_GPIO(23, 1) GPIO_ACTIVE_HIGH>;
+ 			color = <LED_COLOR_ID_GREEN>;
+ 			function = LED_FUNCTION_DEBUG;
+@@ -103,7 +103,7 @@ led-0 {
+ 		};
+ 
+ 		led-1 {
+-			/* SW5-1: OFF, SW5-2: ON */
++			/* SW5[1]: OFF, SW5[2]: ON */
+ 			gpios = <&pinctrl RZT2H_GPIO(32, 2) GPIO_ACTIVE_HIGH>;
+ 			color = <LED_COLOR_ID_GREEN>;
+ 			function = LED_FUNCTION_DEBUG;
+@@ -119,7 +119,7 @@ led-2 {
+ 
+ #if (!SD1_MICRO_SD)
+ 		led-3 {
+-			/* SW2-3: OFF */
++			/* SW2[3]: OFF */
+ 			gpios = <&pinctrl RZT2H_GPIO(8, 5) GPIO_ACTIVE_HIGH>;
+ 			color = <LED_COLOR_ID_RED>;
+ 			function = LED_FUNCTION_DEBUG;
+@@ -128,7 +128,7 @@ led-3 {
+ #endif
+ 
+ 		led-4 {
+-			/* SW8-3: ON, SW8-4: OFF */
++			/* SW8[3]: ON, SW8[4]: OFF */
+ 			gpios = <&pinctrl RZT2H_GPIO(18, 0) GPIO_ACTIVE_HIGH>;
+ 			color = <LED_COLOR_ID_GREEN>;
+ 			function = LED_FUNCTION_DEBUG;
+@@ -136,7 +136,7 @@ led-4 {
+ 		};
+ 
+ 		led-5 {
+-			/* SW8-1: ON, SW8-2: OFF */
++			/* SW8[1]: ON, SW8[2]: OFF */
+ 			gpios = <&pinctrl RZT2H_GPIO(18, 1) GPIO_ACTIVE_HIGH>;
+ 			color = <LED_COLOR_ID_RED>;
+ 			function = LED_FUNCTION_DEBUG;
+@@ -144,7 +144,7 @@ led-5 {
+ 		};
+ 
+ 		led-6 {
+-			/* SW5-9: OFF, SW5-10: ON */
++			/* SW5[9]: OFF, SW5[10]: ON */
+ 			gpios = <&pinctrl RZT2H_GPIO(22, 7) GPIO_ACTIVE_HIGH>;
+ 			color = <LED_COLOR_ID_GREEN>;
+ 			function = LED_FUNCTION_DEBUG;
+@@ -152,7 +152,7 @@ led-6 {
+ 		};
+ 
+ 		led-7 {
+-			/* SW5-7: OFF, SW5-8: ON */
++			/* SW5[7]: OFF, SW5[8]: ON */
+ 			gpios = <&pinctrl RZT2H_GPIO(23, 0) GPIO_ACTIVE_HIGH>;
+ 			color = <LED_COLOR_ID_GREEN>;
+ 			function = LED_FUNCTION_DEBUG;
+@@ -160,7 +160,7 @@ led-7 {
+ 		};
+ 
+ 		led-8 {
+-			/* SW7-5: OFF, SW7-6: ON */
++			/* SW7[5]: OFF, SW7[6]: ON */
+ 			gpios = <&pinctrl RZT2H_GPIO(23, 5) GPIO_ACTIVE_HIGH>;
+ 			color = <LED_COLOR_ID_GREEN>;
+ 			function = LED_FUNCTION_DEBUG;
+diff --git a/arch/arm64/boot/dts/renesas/r9a09g087m44-rzn2h-evk.dts b/arch/arm64/boot/dts/renesas/r9a09g087m44-rzn2h-evk.dts
+index eb19e3c565abd..cd46acb3869d7 100644
+--- a/arch/arm64/boot/dts/renesas/r9a09g087m44-rzn2h-evk.dts
++++ b/arch/arm64/boot/dts/renesas/r9a09g087m44-rzn2h-evk.dts
+@@ -115,7 +115,7 @@ leds {
+ 		compatible = "gpio-leds";
+ 
+ 		led-3 {
+-			/* DSW18-7: ON, DSW18-8: OFF */
++			/* DSW18[7]: ON, DSW18[8]: OFF */
+ 			gpios = <&pinctrl RZT2H_GPIO(31, 6) GPIO_ACTIVE_HIGH>;
+ 			color = <LED_COLOR_ID_GREEN>;
+ 			function = LED_FUNCTION_DEBUG;
+@@ -123,7 +123,7 @@ led-3 {
+ 		};
+ 
+ 		led-4 {
+-			/* DSW18-9: ON, DSW18-10: OFF */
++			/* DSW18[9]: ON, DSW18[10]: OFF */
+ 			gpios = <&pinctrl RZT2H_GPIO(18, 1) GPIO_ACTIVE_HIGH>;
+ 			color = <LED_COLOR_ID_RED>;
+ 			function = LED_FUNCTION_DEBUG;
+@@ -131,7 +131,7 @@ led-4 {
+ 		};
+ 
+ 		led-5 {
+-			/* DSW18-1: ON, DSW18-2: OFF */
++			/* DSW18[1]: ON, DSW18[2]: OFF */
+ 			gpios = <&pinctrl RZT2H_GPIO(22, 7) GPIO_ACTIVE_HIGH>;
+ 			color = <LED_COLOR_ID_GREEN>;
+ 			function = LED_FUNCTION_DEBUG;
+@@ -139,7 +139,7 @@ led-5 {
+ 		};
+ 
+ 		led-6 {
+-			/* DSW18-3: ON, DSW18-4: OFF */
++			/* DSW18[3]: ON, DSW18[4]: OFF */
+ 			gpios = <&pinctrl RZT2H_GPIO(23, 0) GPIO_ACTIVE_HIGH>;
+ 			color = <LED_COLOR_ID_GREEN>;
+ 			function = LED_FUNCTION_DEBUG;
+@@ -148,8 +148,8 @@ led-6 {
+ 
+ 		led-7 {
+ 			/*
+-			 * DSW18-5: ON, DSW18-6: OFF
+-			 * DSW19-3: OFF, DSW19-4: ON
++			 * DSW18[5]: ON, DSW18[6]: OFF
++			 * DSW19[3]: OFF, DSW19[4]: ON
+ 			 */
+ 			gpios = <&pinctrl RZT2H_GPIO(14, 3) GPIO_ACTIVE_HIGH>;
+ 			color = <LED_COLOR_ID_GREEN>;
+@@ -161,7 +161,7 @@ led-7 {
+ 		led-8 {
+ 			/*
+ 			 * USER_LED0
+-			 * DSW15-8: OFF, DSW15-9: OFF, DSW15-10: ON
++			 * DSW15[8]: OFF, DSW15[9]: OFF, DSW15[10]: ON
+ 			 */
+ 			gpios = <&pinctrl RZT2H_GPIO(14, 6) GPIO_ACTIVE_HIGH>;
+ 			color = <LED_COLOR_ID_GREEN>;
+@@ -174,7 +174,7 @@ led-8 {
+ 		led-9 {
+ 			/*
+ 			 * USER_LED1
+-			 * DSW15-5: OFF, DSW15-6: ON
++			 * DSW15[5]: OFF, DSW15[6]: ON
+ 			 */
+ 			gpios = <&pinctrl RZT2H_GPIO(14, 7) GPIO_ACTIVE_HIGH>;
+ 			color = <LED_COLOR_ID_GREEN>;
+@@ -186,7 +186,7 @@ led-9 {
+ 		led-10 {
+ 			/*
+ 			 * USER_LED2
+-			 * DSW17-3: OFF, DSW17-4: ON
++			 * DSW17[3]: OFF, DSW17[4]: ON
+ 			 */
+ 			gpios = <&pinctrl RZT2H_GPIO(2, 7) GPIO_ACTIVE_HIGH>;
+ 			color = <LED_COLOR_ID_YELLOW>;
+@@ -197,7 +197,7 @@ led-10 {
+ 		led-11 {
+ 			/*
+ 			 * USER_LED3
+-			 * DSW17-1: OFF, DSW17-2: ON
++			 * DSW17[1]: OFF, DSW17[2]: ON
+ 			 */
+ 			gpios = <&pinctrl RZT2H_GPIO(3, 0) GPIO_ACTIVE_HIGH>;
+ 			color = <LED_COLOR_ID_RED>;

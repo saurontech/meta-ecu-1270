@@ -1,0 +1,43 @@
+From c8fba740567363d02e64b657c2e6b26d86c5f84d Mon Sep 17 00:00:00 2001
+From: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Date: Mon, 2 Nov 2026 21:11:31 +0000
+Subject: [PATCH 0265/1852] arm64: dts: renesas: rzt2h-n2h-evk: Mark XSPI1 boot
+ partitions read-only
+
+commit cb430b6c1791e0b1766439f1a527ff003f790484 upstream.
+
+Mark the BL2 and FIP partitions on XSPI1 as read-only to prevent them
+from being modified through the MTD partition interface.
+
+The corresponding boot partitions on XSPI0 are already marked
+read-only.
+
+Signed-off-by: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Reviewed-by: Geert Uytterhoeven <geert+renesas@glider.be>
+Link: https://patch.msgid.link/20260826112821.194877-1-prabhakar.mahadev-lad.rj@bp.renesas.com
+Signed-off-by: Geert Uytterhoeven <geert+renesas@glider.be>
+Signed-off-by: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Signed-off-by: Nobuhiro Iwamatsu <nobuhiro.iwamatsu.x90@mail.toshiba>
+Reviewed-by: Pavel Machek <pavel@nabladev.com>
+---
+ arch/arm64/boot/dts/renesas/rzt2h-n2h-evk-common.dtsi | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/renesas/rzt2h-n2h-evk-common.dtsi b/arch/arm64/boot/dts/renesas/rzt2h-n2h-evk-common.dtsi
+index 4cc68279b8e26..5123a6caa4016 100644
+--- a/arch/arm64/boot/dts/renesas/rzt2h-n2h-evk-common.dtsi
++++ b/arch/arm64/boot/dts/renesas/rzt2h-n2h-evk-common.dtsi
+@@ -507,11 +507,13 @@ partitions {
+ 			partition@0 {
+ 				label = "bl2-1";
+ 				reg = <0x00000000 0x00060000>;
++				read-only;
+ 			};
+ 
+ 			partition@60000 {
+ 				label = "fip-1";
+ 				reg = <0x00060000 0x007a0000>;
++				read-only;
+ 			};
+ 
+ 			partition@800000 {

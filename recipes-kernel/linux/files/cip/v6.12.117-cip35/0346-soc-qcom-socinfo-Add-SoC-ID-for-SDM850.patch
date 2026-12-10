@@ -1,0 +1,30 @@
+From 74f37101f3eaa08bd2328ae8e813da2b3500c05d Mon Sep 17 00:00:00 2001
+From: David Heidelberg <david@ixit.cz>
+Date: Sat, 27 Jun 2026 19:50:16 +0200
+Subject: [PATCH 0346/1852] soc: qcom: socinfo: Add SoC ID for SDM850
+
+[ Upstream commit 743af1d6a8b4bfa62dd01b5c2d81b1c62ea597f7 ]
+
+Recognize the SDM850 SoC.
+
+Signed-off-by: David Heidelberg <david@ixit.cz>
+Acked-by: Krzysztof Kozlowski <krzysztof.kozlowski@oss.qualcomm.com>
+Link: https://lore.kernel.org/r/20260627-sda850-v2-2-44bf46ade42e@ixit.cz
+Signed-off-by: Bjorn Andersson <andersson@kernel.org>
+Signed-off-by: Sasha Levin <sashal@kernel.org>
+---
+ drivers/soc/qcom/socinfo.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/drivers/soc/qcom/socinfo.c b/drivers/soc/qcom/socinfo.c
+index 416cf447630f4..b766c1b318dfe 100644
+--- a/drivers/soc/qcom/socinfo.c
++++ b/drivers/soc/qcom/socinfo.c
+@@ -351,6 +351,7 @@ static const struct soc_id soc_id[] = {
+ 	{ qcom_board_id(IPQ8078) },
+ 	{ qcom_board_id(SDM636) },
+ 	{ qcom_board_id(SDA636) },
++	{ qcom_board_id(SDM850) },
+ 	{ qcom_board_id(SDM632) },
+ 	{ qcom_board_id(SDA632) },
+ 	{ qcom_board_id(SDA450) },

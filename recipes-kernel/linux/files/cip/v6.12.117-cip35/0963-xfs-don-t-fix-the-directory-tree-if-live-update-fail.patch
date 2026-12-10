@@ -1,0 +1,40 @@
+From 9d31894780974d239832f22377ae4a66655626f7 Mon Sep 17 00:00:00 2001
+From: "Darrick J. Wong" <djwong@kernel.org>
+Date: Sun, 27 Sep 2026 23:18:57 -0700
+Subject: [PATCH 0963/1852] xfs: don't fix the directory tree if live update
+ fails
+
+commit c8226f3d1a7eafe472addc232689e9c9a0c36a1c upstream.
+
+LOLLM complains that we don't double-check dl->aborted one last time to
+before committing repairs to the filesystem.  This is important because
+the live update handler could have set ->aborted if it encountered a
+runtime error.
+
+Cc: stable@vger.kernel.org # v6.10
+Fixes: 3f31406aef493b ("xfs: fix corruptions in the directory tree")
+Signed-off-by: Darrick J. Wong <djwong@kernel.org>
+Assisted-by: LOLLM # finding obvious bugs
+Reviewed-by: Christoph Hellwig <hch@lst.de>
+Signed-off-by: Carlos Maiolino <cem@kernel.org>
+Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+---
+ fs/xfs/scrub/dirtree_repair.c | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/fs/xfs/scrub/dirtree_repair.c b/fs/xfs/scrub/dirtree_repair.c
+index 219c6b4c6b7a1..5cdb7467766b6 100644
+--- a/fs/xfs/scrub/dirtree_repair.c
++++ b/fs/xfs/scrub/dirtree_repair.c
+@@ -427,6 +427,11 @@ xrep_dirtree_unlink(
+ 		error = -ESTALE;
+ 		goto out_trans_cancel;
+ 	}
++	if (dl->aborted) {
++		mutex_unlock(&dl->lock);
++		error = -EIO;
++		goto out_trans_cancel;
++	}
+ 	xrep_dirpath_set_outcome(dl, path, XREP_DIRPATH_DELETING);
+ 	mutex_unlock(&dl->lock);
+ 

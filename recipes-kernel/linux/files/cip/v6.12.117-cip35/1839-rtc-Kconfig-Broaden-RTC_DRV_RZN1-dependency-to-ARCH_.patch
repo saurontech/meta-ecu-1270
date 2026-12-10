@@ -1,0 +1,47 @@
+From b2c85231b2c89d9de15c67f517578d8a8f4e2ad1 Mon Sep 17 00:00:00 2001
+From: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Date: Wed, 11 Nov 2026 09:18:48 +0000
+Subject: [PATCH 1839/1852] rtc: Kconfig: Broaden RTC_DRV_RZN1 dependency to
+ ARCH_RENESAS
+
+commit 960987abe58d175b94869fb7aca72d7b931b584f upstream.
+
+Replace the ARCH_RZN1 dependency with ARCH_RENESAS for the RTC_DRV_RZN1
+config option to make the driver available across both ARM32 and ARM64
+Renesas architectures.
+
+The newer RZ/T2H and RZ/N2H ARM64 SoCs integrate a closely related variant
+of the RTC IP block found on the RZ/N1 SoCs. Update the build dependency
+and expand the Kconfig help text to allow this driver to be selected for
+these additional platforms.
+
+Signed-off-by: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Reviewed-by: Wolfram Sang <wsa+renesas@sang-engineering.com>
+Tested-by: Wolfram Sang <wsa+renesas@sang-engineering.com>
+Link: https://patch.msgid.link/20260821211032.13554-9-prabhakar.mahadev-lad.rj@bp.renesas.com
+Signed-off-by: Alexandre Belloni <alexandre.belloni@bootlin.com>
+Signed-off-by: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Signed-off-by: Nobuhiro Iwamatsu <nobuhiro.iwamatsu.x90@mail.toshiba>
+Reviewed-by: Pavel Machek <pavel@nabladev.com>
+---
+ drivers/rtc/Kconfig | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/rtc/Kconfig b/drivers/rtc/Kconfig
+index 5c003c0c2f7af..0cb299cebbd31 100644
+--- a/drivers/rtc/Kconfig
++++ b/drivers/rtc/Kconfig
+@@ -1570,10 +1570,11 @@ config RTC_DRV_RS5C313
+ 
+ config RTC_DRV_RZN1
+ 	tristate "Renesas RZ/N1 RTC"
+-	depends on ARCH_RZN1 || COMPILE_TEST
++	depends on ARCH_RENESAS || COMPILE_TEST
+ 	depends on OF && HAS_IOMEM
+ 	help
+-	  If you say yes here you get support for the Renesas RZ/N1 RTC.
++	  If you say yes here you get support for the RTC initially found on
++	  Renesas RZ/N1 SoCs.
+ 
+ config RTC_DRV_GENERIC
+ 	tristate "Generic RTC support"

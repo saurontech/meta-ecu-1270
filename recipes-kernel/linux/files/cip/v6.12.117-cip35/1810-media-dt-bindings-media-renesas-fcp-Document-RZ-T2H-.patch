@@ -1,0 +1,79 @@
+From 75ed190a63cf2630ab1f84f4660eb812aecefeea Mon Sep 17 00:00:00 2001
+From: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Date: Mon, 9 Nov 2026 12:14:31 +0000
+Subject: [PATCH 1810/1852] media: dt-bindings: media: renesas,fcp: Document
+ RZ/T2H and RZ/N2H SoCs
+
+commit 506742ca85b544fc22a3f448c9c54290aba5035d upstream.
+
+Document the FCPVD blocks present on the RZ/T2H and RZ/N2H SoCs.
+
+The FCPVD implementation on these SoCs is identical to that found on the
+RZ/G2L family.
+
+Update the schema to disallow the "resets" property for these SoCs,
+reflecting the absence of a reset control for the FCPVD instance.
+
+Signed-off-by: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Reviewed-by: Laurent Pinchart <laurent.pinchart+renesas@ideasonboard.com>
+Reviewed-by: Rob Herring (Arm) <robh@kernel.org>
+Link: https://patch.msgid.link/20260430100929.1088281-2-prabhakar.mahadev-lad.rj@bp.renesas.com
+Signed-off-by: Laurent Pinchart <laurent.pinchart+renesas@ideasonboard.com>
+Signed-off-by: Hans Verkuil <hverkuil+cisco@kernel.org>
+Signed-off-by: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Signed-off-by: Nobuhiro Iwamatsu <nobuhiro.iwamatsu.x90@mail.toshiba>
+Reviewed-by: Pavel Machek <pavel@nabladev.com>
+---
+ .../devicetree/bindings/media/renesas,fcp.yaml | 18 +++++++++++++++++-
+ 1 file changed, 17 insertions(+), 1 deletion(-)
+
+diff --git a/Documentation/devicetree/bindings/media/renesas,fcp.yaml b/Documentation/devicetree/bindings/media/renesas,fcp.yaml
+index 947c5d00088ec..dd347e9f4db20 100644
+--- a/Documentation/devicetree/bindings/media/renesas,fcp.yaml
++++ b/Documentation/devicetree/bindings/media/renesas,fcp.yaml
+@@ -32,6 +32,8 @@ properties:
+               - renesas,r9a07g054-fcpvd # RZ/V2L
+               - renesas,r9a09g056-fcpvd # RZ/V2N
+               - renesas,r9a09g057-fcpvd # RZ/V2H(P)
++              - renesas,r9a09g077-fcpvd # RZ/T2H
++              - renesas,r9a09g087-fcpvd # RZ/N2H
+           - const: renesas,fcpv         # Generic FCP for VSP fallback
+ 
+   reg:
+@@ -55,7 +57,6 @@ required:
+   - reg
+   - clocks
+   - power-domains
+-  - resets
+ 
+ additionalProperties: false
+ 
+@@ -70,6 +71,8 @@ allOf:
+               - renesas,r9a07g054-fcpvd
+               - renesas,r9a09g056-fcpvd
+               - renesas,r9a09g057-fcpvd
++              - renesas,r9a09g077-fcpvd
++              - renesas,r9a09g087-fcpvd
+     then:
+       properties:
+         clocks:
+@@ -89,6 +92,19 @@ allOf:
+         clocks:
+           maxItems: 1
+         clock-names: false
++  - if:
++      properties:
++        compatible:
++          contains:
++            enum:
++              - renesas,r9a09g077-fcpvd
++              - renesas,r9a09g087-fcpvd
++    then:
++      properties:
++        resets: false
++    else:
++      required:
++        - resets
+ 
+ examples:
+   # R8A7795 (R-Car H3) FCP for VSP-D1
