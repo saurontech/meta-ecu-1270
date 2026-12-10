@@ -3,6 +3,7 @@ From: Samuel Cheng <samuelogre@gmail.com>
 Date: Wed, 17 Dec 2025 14:29:30 +0800
 Subject: [PATCH 2/2] modify dts for ecu1270
 
+Upstream-Status: Inappropriate [ECU-1270 board specific]
 ---
  dts/upstream/src/arm64/ti/k3-j722s-evm.dts | 948 +++------------------
  1 file changed, 104 insertions(+), 844 deletions(-)

@@ -3,6 +3,7 @@ From: wade <wade.lin@advantech.com.tw>
 Date: Wed, 8 Jul 2026 09:56:00 +0000
 Subject: [PATCH] enable-gpio-wdt
 
+Upstream-Status: Inappropriate [ECU-1270 board specific]
 Signed-off-by: wade <wade.lin@advantech.com.tw>
 ---
  arch/arm64/boot/dts/ti/k3-j722s-ecu1270.dts | 10 ++++++++--

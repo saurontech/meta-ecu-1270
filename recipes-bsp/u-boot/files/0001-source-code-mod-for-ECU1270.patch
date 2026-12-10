@@ -3,6 +3,7 @@ From: Samuel Cheng <samuelogre@gmail.com>
 Date: Wed, 17 Dec 2025 14:06:16 +0800
 Subject: [PATCH] source code mod for ECU1270
 
+Upstream-Status: Inappropriate [ECU-1270 board specific]
 ---
  arch/arm/include/asm/handoff.h |  1 +
  arch/arm/mach-k3/common.c      |  9 ++++

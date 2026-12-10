@@ -3,6 +3,7 @@ From: Wade Lin <varyccgo@gmail.com>
 Date: Wed, 18 Nov 2026 13:34:40 +0800
 Subject: [PATCH] ecu1270 cxmt 4G DDR support
 
+Upstream-Status: Inappropriate [ECU-1270 board specific]
 Signed-off-by: Wade Lin <varyccgo@gmail.com>
 ---
  arch/arm/dts/k3-j722s-r5-evm.dts   |   20 +
