@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Wade Lin <varyccgo@gmail.com>
+Date: Wed, 9 Dec 2026 12:00:00 +0800
+Subject: [PATCH] ecu1270: print adv_board_id in k3-ddrss probe
+
+Print the board ID read from GPIO1_10/GPIO1_9 so the DDR configuration
+selected by the R5 SPL (tiboot3) can be verified on the serial console.
+Expected: 0 -> 2G, 1 -> 4G, 2 -> 8G, 3 -> 4G(CX).
+
+Upstream-Status: Inappropriate [ECU-1270 board specific, debug]
+---
+ drivers/ram/k3-ddrss/k3-ddrss.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/drivers/ram/k3-ddrss/k3-ddrss.c b/drivers/ram/k3-ddrss/k3-ddrss.c
+--- a/drivers/ram/k3-ddrss/k3-ddrss.c
++++ b/drivers/ram/k3-ddrss/k3-ddrss.c
+@@ -1195,6 +1195,7 @@ static int k3_ddrss_probe(struct udevice *dev)
+ 	debug("%s(dev=%p)\n", __func__, dev);
+ 	
+ 	adv_board_id = get_board_id();
++	printf("ECU1270: adv_board_id=%d\n", adv_board_id);
+ 
+ 	ret = k3_ddrss_ofdata_to_priv(dev);
+ 	if (ret)
+-- 
+2.43.0
+

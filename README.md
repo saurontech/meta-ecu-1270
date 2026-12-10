@@ -269,7 +269,7 @@ foo@bar:~/.config/rauc-keys-ecu1270$ cp ca.cert.pem <YOCTO_PATH>/sources/meta-ec
 ## 3. Build the A/B image and bundle
 
 ```console
-foo@bar:~/yocto/build$ bitbake tisdk-base-image   # includes rauc, rauc-conf, libubootenv-bin, A/B config
+foo@bar:~/yocto/build$ bitbake tisdk-base-image   # includes rauc, ecu1270-rauc-conf, libubootenv-bin, A/B config
 foo@bar:~/yocto/build$ bitbake update-bundle      # produces the signed .raucb bundle
 ```
 
@@ -664,6 +664,31 @@ root@j722s-ecu1270:~$ cryptsetup close data && cryptsetup open <target-partition
 ```
 
 ---
+
+# Known issue: pseudo workaround and yocto-check-layer
+
+`recipes-devtools/pseudo/pseudo_git.bbappend` bumps pseudo to 1.9.8 for this
+build only. It is required when the build host's GNU tar is >= 1.35 with the
+CVE-2025-45582 backport; without it `do_package` fails with:
+
+    got *at() syscall for unknown directory
+    tar: ./...: Cannot mkdir: Bad address
+
+The workaround is host related, not board related, and it changes the
+pseudo-native signature, so `yocto-check-layer` `test_signatures` fails while
+it is active. It disables itself automatically once oe-core moves pseudo past
+SRCREV 28dcefb.
+
+**Building images:** keep it enabled (default). No action needed.
+
+**Running yocto-check-layer:** mask it in the check build directory only, by
+adding this to that build's `conf/local.conf`:
+
+```
+BBMASK += "/meta-ecu-1270/recipes-devtools/pseudo/"
+```
+
+Do not add this line to the build directory used to build images.
 
 # Appendex
 

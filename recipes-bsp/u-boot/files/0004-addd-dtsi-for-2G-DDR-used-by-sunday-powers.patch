@@ -3,6 +3,7 @@ From: Samuel Cheng <samuelogre@gmail.com>
 Date: Tue, 3 Feb 2026 11:17:38 +0800
 Subject: [PATCH 4/5] addd dtsi for 2G DDR (used by sunday powers)
 
+Upstream-Status: Inappropriate [ECU-1270 board specific]
 ---
  arch/arm/dts/k3-j722s-ddr-lp4-2g.dtsi | 2796 +++++++++++++++++++++++++
  1 file changed, 2796 insertions(+)

@@ -18,7 +18,8 @@ IMAGE_ROOTFS_ALIGNMENT = "${@'4' if d.getVar('RAUC_ADAPTIVE_ENABLED') == '1' els
 
 # Conditional integration — only when explicitly enabled.
 DISTRO_FEATURES:append = "${@' rauc' if d.getVar('RAUC_ENABLED') == '1' else ''}"
-IMAGE_INSTALL:append   = "${@' rauc rauc-conf libubootenv-bin' if d.getVar('RAUC_ENABLED') == '1' else ''}"
+PREFERRED_RPROVIDER_virtual-rauc-conf = "ecu1270-rauc-conf"
+IMAGE_INSTALL:append   = "${@' rauc ecu1270-rauc-conf libubootenv-bin' if d.getVar('RAUC_ENABLED') == '1' else ''}"
 
 # Prerequisite guard: adaptive requires the master switch.
 python () {

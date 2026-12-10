@@ -3,6 +3,7 @@ From: "suricata.lu" <suricata.lu@gmail.com>
 Date: Thu, 18 Dec 2025 00:59:25 +0800
 Subject: [PATCH] add-hdmi-support
 
+Upstream-Status: Inappropriate [ECU-1270 board specific]
 ---
  arch/arm64/boot/dts/ti/k3-j722s-ecu1270.dts |  295 ++--
  arch/arm64/configs/defconfig                |    1 +

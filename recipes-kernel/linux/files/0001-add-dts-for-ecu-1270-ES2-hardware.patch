@@ -6,6 +6,8 @@ Subject: [PATCH] add dts for ecu-1270 ES2 hardware
 fix reboot issue on ECU-1270 in dts
 
 the CPU dosn't have RTI_WDT15
+
+Upstream-Status: Inappropriate [ECU-1270 board specific]
 ---
  arch/arm64/boot/dts/ti/k3-j722s-ecu1270.dts | 1048 +++++++++++++++++++
  1 file changed, 1048 insertions(+)

@@ -6,11 +6,11 @@
 
 FILESEXTRAPATHS:prepend := "${THISDIR}/${PN}:"
 
-SRC_URI += " file://ecu1270-internal-storage.ignorelist"
+SRC_URI:append:j722s-ecu1270 = " file://ecu1270-internal-storage.ignorelist"
 
-PACKAGE_ARCH = "${MACHINE_ARCH}"
+PACKAGE_ARCH:j722s-ecu1270 = "${MACHINE_ARCH}"
 
-do_install:append() {
+do_install:append:j722s-ecu1270() {
     install -d ${D}${sysconfdir}/udev/mount.ignorelist.d
     install -m 0644 ${WORKDIR}/ecu1270-internal-storage.ignorelist \
         ${D}${sysconfdir}/udev/mount.ignorelist.d/ecu1270-internal-storage.ignorelist

@@ -1,3 +1,5 @@
+# NOTE: mask this file (BBMASK) when running yocto-check-layer; see README.md
+#       "Known issue: pseudo workaround and yocto-check-layer".
 # ---------------------------------------------------------------------------
 # Fix: pseudo <-> GNU tar openat2() incompatibility during do_package.
 #

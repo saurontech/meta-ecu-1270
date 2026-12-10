@@ -3,6 +3,7 @@ From: Samuel Cheng <samuelogre@gmail.com>
 Date: Tue, 3 Feb 2026 11:20:20 +0800
 Subject: [PATCH 5/5] enable phy on u-boot for SI testing
 
+Upstream-Status: Inappropriate [ECU-1270 board specific]
 ---
  dts/upstream/src/arm64/ti/k3-j722s-evm.dts | 15 ++++++++++++++-
  1 file changed, 14 insertions(+), 1 deletion(-)
