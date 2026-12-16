@@ -1,0 +1,54 @@
+From 556cf8c6670e6a27e3f1f3414a54fd263090315f Mon Sep 17 00:00:00 2001
+From: Claudiu Beznea <claudiu.beznea@tuxon.dev>
+Date: Thu, 26 Nov 2026 16:55:26 +0100
+Subject: [PATCH 2584/2613] dmaengine: sh: rz-dmac: Drop unnecessary
+ local_irq_save() call
+
+commit be25945d0ca3ac736c448b530c47e854c82a0343 upstream.
+
+rz_dmac_enable_hw() calls local_irq_save()/local_irq_restore(), but
+this is not needed because the callers of rz_dmac_enable_hw() already
+protect the critical section using
+spin_lock_irqsave()/spin_lock_irqrestore().
+
+Remove the local_irq_save()/local_irq_restore() calls.
+
+Reviewed-by: Frank Li <Frank.Li@nxp.com>
+Signed-off-by: Claudiu Beznea <claudiu.beznea.uj@bp.renesas.com>
+Link: https://patch.msgid.link/20260316133252.240348-6-claudiu.beznea.uj@bp.renesas.com
+Signed-off-by: Vinod Koul <vkoul@kernel.org>
+Signed-off-by: Tommaso Merciai <tommaso.merciai.xr@bp.renesas.com>
+Signed-off-by: Pavel Machek <pavel@nabladev.com>
+---
+ drivers/dma/sh/rz-dmac.c | 5 -----
+ 1 file changed, 5 deletions(-)
+
+diff --git a/drivers/dma/sh/rz-dmac.c b/drivers/dma/sh/rz-dmac.c
+index d9403ec2fbbc4..d10511edfa502 100644
+--- a/drivers/dma/sh/rz-dmac.c
++++ b/drivers/dma/sh/rz-dmac.c
+@@ -272,15 +272,12 @@ static void rz_dmac_enable_hw(struct rz_dmac_chan *channel)
+ {
+ 	struct dma_chan *chan = &channel->vc.chan;
+ 	struct rz_dmac *dmac = to_rz_dmac(chan->device);
+-	unsigned long flags;
+ 	u32 nxla;
+ 	u32 chctrl;
+ 	u32 chstat;
+ 
+ 	dev_dbg(dmac->dev, "%s channel %d\n", __func__, channel->index);
+ 
+-	local_irq_save(flags);
+-
+ 	rz_dmac_lmdesc_recycle(channel);
+ 
+ 	nxla = channel->lmdesc.base_dma +
+@@ -295,8 +292,6 @@ static void rz_dmac_enable_hw(struct rz_dmac_chan *channel)
+ 		rz_dmac_ch_writel(channel, CHCTRL_SWRST, CHCTRL, 1);
+ 		rz_dmac_ch_writel(channel, chctrl, CHCTRL, 1);
+ 	}
+-
+-	local_irq_restore(flags);
+ }
+ 
+ static void rz_dmac_disable_hw(struct rz_dmac_chan *channel)

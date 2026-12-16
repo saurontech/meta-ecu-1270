@@ -1,0 +1,81 @@
+From fdf015fae13791a5984b5d2d84fdd1ee6aa548e9 Mon Sep 17 00:00:00 2001
+From: Jan Kiszka <jan.kiszka@siemens.com>
+Date: Tue, 17 Nov 2026 09:04:54 +0100
+Subject: [PATCH 1737/2613] Add SECURITY.md for the CIP kernel
+
+This describes at which time which areas of the CIP kernel are handled
+by the CIP security team and how to report vulnerabilities to it. It
+furthermore states that this project falls under the LF stewardship
+framework.
+
+As the original kernel documentation already contains a reporting guide,
+leave a note there which one applies to CIP kernels.
+
+Signed-off-by: Jan Kiszka <jan.kiszka@siemens.com>
+Signed-off-by: Pavel Machek <pavel@nabladev.com>
+---
+ Documentation/process/security-bugs.rst |  6 ++++
+ SECURITY.md                             | 37 +++++++++++++++++++++++++
+ 2 files changed, 43 insertions(+)
+ create mode 100644 SECURITY.md
+
+diff --git a/Documentation/process/security-bugs.rst b/Documentation/process/security-bugs.rst
+index 56c560a00b37a..7b38c83d932d6 100644
+--- a/Documentation/process/security-bugs.rst
++++ b/Documentation/process/security-bugs.rst
+@@ -3,6 +3,12 @@
+ Security bugs
+ =============
+ 
++.. note::
++
++   If you identified a vulnerability that only affects a CIP kernel, please
++   instead follow the reporting process described in SECURITY.md that can be
++   found in the top-level directory.
++
+ Linux kernel developers take security very seriously.  As such, we'd
+ like to know when a security bug is found so that it can be fixed and
+ disclosed as quickly as possible.  Please report security bugs to the
+diff --git a/SECURITY.md b/SECURITY.md
+new file mode 100644
+index 0000000000000..c67799cd54223
+--- /dev/null
++++ b/SECURITY.md
+@@ -0,0 +1,37 @@
++# Security Policy
++
++This project is supported under the Linux Foundation CRA stewardship framework,
++as described at https://www.linuxfoundation.org/security. Security
++vulnerabilities should be reported through the mechanisms described below,
++which we will coordinate with our CRA steward. For actively exploited
++vulnerabilities and severe incidents that may require CRA escalation, please
++use the project’s emergency security reporting mechanisms as described below.
++
++## Security Context
++
++Open source software can be used in various contexts that may go far beyond
++what it was originally designed and also secured for. Therefore, we describe
++here what the CIP kernel maintenance is particularly covering and what is out
++of scope.
++
++Unlike the upstream kernel, the CIP kernel is maintained with the focus on
++architectures and configurations defined by the CIP project members, see
++https://gitlab.com/cip-project/cip-kernel/cip-kernel-config. Vulnerabilities
++found in code paths not covered this way are considered out of scope.
++Furthermore, vulnerabilities that are affecting the upstream Linux kernel as
++well are in the responsibility of the kernel security team, see
++https://www.kernel.org/doc/html/latest/process/security-bugs.html. In scope for
++the CIP kernel are issues caused by patches not found in the corresponding
++stable kernel (linux-6.12.y-cip vs. linux-6.12.y) or that are related to
++missing backports after the corresponding stable kernel went end-of-life.
++
++## Reporting a Vulnerability
++
++Please DO NOT report any potential security vulnerability via a public channel
++(mailing list, gitlab issue etc.). Instead, contact the CIP security team via
++security@cip-project.org via email. Please provide a detailed description of
++the issue, the steps to reproduce it, the affected versions and, if already
++available, a proposal for a fix. You should receive a response within 5 working
++days. If the issue is confirmed as a vulnerability by us, we will request a
++CVE, publish the fix and give credits for your report if desired. This project
++follows a 90 day disclosure timeline.

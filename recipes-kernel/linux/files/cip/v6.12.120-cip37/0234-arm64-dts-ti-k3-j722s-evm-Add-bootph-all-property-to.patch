@@ -1,0 +1,49 @@
+From 3b62aac6775f30cefbc87d6efaf0c4cae7b2cec1 Mon Sep 17 00:00:00 2001
+From: Chintan Vankar <c-vankar@ti.com>
+Date: Wed, 9 Jul 2025 16:23:25 +0530
+Subject: [PATCH] arm64: dts: ti: k3-j722s-evm: Add bootph-all property to
+ enable Ethernet boot
+
+[ Upstream commit ab9ec669cf74b6499c0de4f42a6dd756a4e4e2a1 ]
+
+Ethernet boot requires CPSW nodes to be present starting from R5 SPL
+stage. Add bootph-all property to required nodes to enable Ethernet boot
+for J722S-EVM.
+
+Reviewed-by: Roger Quadros <rogerq@kernel.org>
+Signed-off-by: Chintan Vankar <c-vankar@ti.com>
+Link: https://lore.kernel.org/r/20250709105326.232608-4-c-vankar@ti.com
+Signed-off-by: Vignesh Raghavendra <vigneshr@ti.com>
+Stable-dep-of: 432bfc86fe62 ("arm64: dts: ti: k3-j722s-evm: Switch audio codec clock from audio_refclk1 to external clock")
+Signed-off-by: Sasha Levin <sashal@kernel.org>
+---
+ arch/arm64/boot/dts/ti/k3-j722s-evm.dts | 9 +++++++++
+ 1 file changed, 9 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/ti/k3-j722s-evm.dts b/arch/arm64/boot/dts/ti/k3-j722s-evm.dts
+index 795def28ca2c9..1cd1a1b7de8d4 100644
+--- a/arch/arm64/boot/dts/ti/k3-j722s-evm.dts
++++ b/arch/arm64/boot/dts/ti/k3-j722s-evm.dts
+@@ -309,6 +309,14 @@ csi23_mux: mux-controller-1 {
+ 	};
+ };
+ 
++&cpsw_mac_syscon {
++	bootph-all;
++};
++
++&phy_gmii_sel {
++	bootph-all;
++};
++
+ &main_pmx0 {
+ 
+ 	/delete-property/ interrupts;
+@@ -517,6 +525,7 @@ &cpsw_port1 {
+ 	phy-mode = "rgmii-rxid";
+ 	phy-handle = <&cpsw3g_phy0>;
+ 	status = "okay";
++	bootph-all;
+ };
+ 
+ &main_gpio1 {

@@ -1,0 +1,56 @@
+From 62ce3f202066cc79b7088b840996d8a2ecb8f859 Mon Sep 17 00:00:00 2001
+From: Tommaso Merciai <tommaso.merciai.xr@bp.renesas.com>
+Date: Thu, 26 Nov 2026 17:01:19 +0100
+Subject: [PATCH 2611/2613] spi: rzv2h-rspi: Add suspend/resume support
+
+commit 2cf4ad412f90f54597be95a6ce297d016d2fbef9 upstream.
+
+Add suspend/resume support to the rzv2h-rspi driver by implementing
+suspend and resume callbacks that delegate to spi_controller_suspend()
+and spi_controller_resume() respectively.
+
+Signed-off-by: Tommaso Merciai <tommaso.merciai.xr@bp.renesas.com>
+Link: https://patch.msgid.link/20260608202509.3651345-1-tommaso.merciai.xr@bp.renesas.com
+Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Tommaso Merciai <tommaso.merciai.xr@bp.renesas.com>
+Signed-off-by: Pavel Machek <pavel@nabladev.com>
+---
+ drivers/spi/spi-rzv2h-rspi.c | 18 ++++++++++++++++++
+ 1 file changed, 18 insertions(+)
+
+diff --git a/drivers/spi/spi-rzv2h-rspi.c b/drivers/spi/spi-rzv2h-rspi.c
+index c94215a9a8e94..020869e6c4924 100644
+--- a/drivers/spi/spi-rzv2h-rspi.c
++++ b/drivers/spi/spi-rzv2h-rspi.c
+@@ -804,6 +804,23 @@ static int rzv2h_rspi_probe(struct platform_device *pdev)
+ 	return ret;
+ }
+ 
++static int rzv2h_rspi_suspend(struct device *dev)
++{
++	struct rzv2h_rspi_priv *rspi = dev_get_drvdata(dev);
++
++	return spi_controller_suspend(rspi->controller);
++}
++
++static int rzv2h_rspi_resume(struct device *dev)
++{
++	struct rzv2h_rspi_priv *rspi = dev_get_drvdata(dev);
++
++	return spi_controller_resume(rspi->controller);
++}
++
++static DEFINE_SIMPLE_DEV_PM_OPS(rzv2h_rspi_pm_ops, rzv2h_rspi_suspend,
++				rzv2h_rspi_resume);
++
+ static const struct rzv2h_rspi_info rzv2h_info = {
+ 	.find_tclk_rate = rzv2h_rspi_find_rate_fixed,
+ 	.tclk_name = "tclk",
+@@ -839,6 +856,7 @@ static struct platform_driver rzv2h_rspi_drv = {
+ 	.driver = {
+ 		.name = "rzv2h_rspi",
+ 		.of_match_table = rzv2h_rspi_match,
++		.pm = pm_sleep_ptr(&rzv2h_rspi_pm_ops),
+ 	},
+ };
+ module_platform_driver(rzv2h_rspi_drv);

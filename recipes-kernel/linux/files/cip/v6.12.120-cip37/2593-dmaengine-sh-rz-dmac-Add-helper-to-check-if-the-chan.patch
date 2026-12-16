@@ -1,0 +1,51 @@
+From 7d8214de34f4b581a63d0f96e029a391d39c32cb Mon Sep 17 00:00:00 2001
+From: Claudiu Beznea <claudiu.beznea.uj@bp.renesas.com>
+Date: Thu, 26 Nov 2026 16:55:35 +0100
+Subject: [PATCH 2593/2613] dmaengine: sh: rz-dmac: Add helper to check if the
+ channel is enabled
+
+commit 7a94c109a5def4f0f25705a82ed5870f794ff4ed upstream.
+
+Add the rz_dmac_chan_is_enabled() helper to check if a channel is
+enabled. This helper will be reused in subsequent patches.
+
+Reviewed-by: Frank Li <Frank.Li@nxp.com>
+Tested-by: John Madieu <john.madieu.xa@bp.renesas.com>
+Signed-off-by: Claudiu Beznea <claudiu.beznea.uj@bp.renesas.com>
+Tested-by: Tommaso Merciai <tommaso.merciai.xr@bp.renesas.com>
+Link: https://patch.msgid.link/20260526084710.3491480-8-claudiu.beznea@kernel.org
+Signed-off-by: Vinod Koul <vkoul@kernel.org>
+Signed-off-by: Tommaso Merciai <tommaso.merciai.xr@bp.renesas.com>
+Signed-off-by: Pavel Machek <pavel@nabladev.com>
+---
+ drivers/dma/sh/rz-dmac.c | 10 ++++++++--
+ 1 file changed, 8 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/dma/sh/rz-dmac.c b/drivers/dma/sh/rz-dmac.c
+index 2bedee219938b..aa1a1aaec0260 100644
+--- a/drivers/dma/sh/rz-dmac.c
++++ b/drivers/dma/sh/rz-dmac.c
+@@ -279,6 +279,13 @@ static void rz_dmac_lmdesc_recycle(struct rz_dmac_chan *channel)
+ 	channel->lmdesc.head = lmdesc;
+ }
+ 
++static bool rz_dmac_chan_is_enabled(struct rz_dmac_chan *channel)
++{
++	u32 val = rz_dmac_ch_readl(channel, CHSTAT, 1);
++
++	return !!(val & CHSTAT_EN);
++}
++
+ static void rz_dmac_enable_hw(struct rz_dmac_chan *channel)
+ {
+ 	struct dma_chan *chan = &channel->vc.chan;
+@@ -840,8 +847,7 @@ static int rz_dmac_device_pause(struct dma_chan *chan)
+ 
+ 	guard(spinlock_irqsave)(&channel->vc.lock);
+ 
+-	val = rz_dmac_ch_readl(channel, CHSTAT, 1);
+-	if (!(val & CHSTAT_EN))
++	if (!rz_dmac_chan_is_enabled(channel))
+ 		return 0;
+ 
+ 	rz_dmac_ch_writel(channel, CHCTRL_SETSUS, CHCTRL, 1);

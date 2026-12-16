@@ -1,0 +1,71 @@
+From 79fa98460e1045cd3ca52c0981c2f0b2eb081270 Mon Sep 17 00:00:00 2001
+From: Claudiu Beznea <claudiu.beznea@tuxon.dev>
+Date: Thu, 26 Nov 2026 16:55:24 +0100
+Subject: [PATCH 2582/2613] dmaengine: sh: rz-dmac: Drop read of CHCTRL
+ register
+
+commit be342fb7f2bb5f641419fef3109eaffd469b0d44 upstream.
+
+The CHCTRL register has 11 bits that can be updated by software. The
+documentation for all these bits states the following:
+- A read operation results in 0 being read
+- Writing zero does not affect the operation
+
+All bits in the CHCTRL register accessible by software are set and clear
+bits.
+
+The documentation for the CLREND bit of CHCTRL states:
+Setting this bit to 1 can clear the END bit of the CHSTAT_n/nS register.
+Also, the DMA transfer end interrupt is cleared. An attempt to read this
+bit results in 0 being read.
+1: Clears the END bit.
+0: Does not affect the operation.
+
+Since writing zero to any bit in this register does not affect controller
+operation and reads always return zero, there is no need to perform
+read-modify-write accesses to set the CLREND bit. Drop the read of the
+CHCTRL register.
+
+Also, since setting the CLREND bit does not interact with other
+functionalities exposed through this register and only clears the END
+interrupt, there is no need to lock around this operation. Add a comment
+to document this.
+
+Reviewed-by: Biju Das <biju.das.jz@bp.renesas.com>
+Reviewed-by: Frank Li <Frank.Li@nxp.com>
+Signed-off-by: Claudiu Beznea <claudiu.beznea.uj@bp.renesas.com>
+Link: https://patch.msgid.link/20260316133252.240348-4-claudiu.beznea.uj@bp.renesas.com
+Signed-off-by: Vinod Koul <vkoul@kernel.org>
+Signed-off-by: Tommaso Merciai <tommaso.merciai.xr@bp.renesas.com>
+Signed-off-by: Pavel Machek <pavel@nabladev.com>
+---
+ drivers/dma/sh/rz-dmac.c | 9 ++++++---
+ 1 file changed, 6 insertions(+), 3 deletions(-)
+
+diff --git a/drivers/dma/sh/rz-dmac.c b/drivers/dma/sh/rz-dmac.c
+index dfe9ab617e341..49603a03400e0 100644
+--- a/drivers/dma/sh/rz-dmac.c
++++ b/drivers/dma/sh/rz-dmac.c
+@@ -696,7 +696,7 @@ static void rz_dmac_irq_handle_channel(struct rz_dmac_chan *channel)
+ {
+ 	struct dma_chan *chan = &channel->vc.chan;
+ 	struct rz_dmac *dmac = to_rz_dmac(chan->device);
+-	u32 chstat, chctrl;
++	u32 chstat;
+ 
+ 	chstat = rz_dmac_ch_readl(channel, CHSTAT, 1);
+ 	if (chstat & CHSTAT_ER) {
+@@ -708,8 +708,11 @@ static void rz_dmac_irq_handle_channel(struct rz_dmac_chan *channel)
+ 		goto done;
+ 	}
+ 
+-	chctrl = rz_dmac_ch_readl(channel, CHCTRL, 1);
+-	rz_dmac_ch_writel(channel, chctrl | CHCTRL_CLREND, CHCTRL, 1);
++	/*
++	 * No need to lock. This just clears the END interrupt. Writing
++	 * zeros to CHCTRL is just ignored by HW.
++	 */
++	rz_dmac_ch_writel(channel, CHCTRL_CLREND, CHCTRL, 1);
+ done:
+ 	return;
+ }

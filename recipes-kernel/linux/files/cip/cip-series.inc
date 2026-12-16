@@ -30,8 +30,9 @@ CIP_BATCHES = " \
     v6.12.114-cip34 \
     v6.12.117-cip35 \
     v6.12.118-cip36 \
+    v6.12.120-cip37 \
 "
 # Stable version of the last folder
-LINUX_VERSION:j722s-ecu1270 = "6.12.118"
+LINUX_VERSION:j722s-ecu1270 = "6.12.120"
 # meta-ti sets PV, not LINUX_VERSION; keep PV in step with the CIP stable version
 PV:j722s-ecu1270 = "${LINUX_VERSION}+git"

@@ -1,0 +1,45 @@
+From bac997bb7b9f17d9119f23ce75dc20c5afb783be Mon Sep 17 00:00:00 2001
+From: Claudiu Beznea <claudiu.beznea.uj@bp.renesas.com>
+Date: Thu, 26 Nov 2026 17:01:13 +0100
+Subject: [PATCH 2605/2613] ASoC: renesas: rz-ssi: Drop unnecessary if
+ condition
+
+commit 9e0e337cc6c7f30a5986dd44dac5c0a0e30d971f upstream.
+
+The is_stopped variable can be initialized directly at declaration,
+removing the need for an extra if condition. Drop the if condition and
+initialize is_stopped at declaration.
+
+Signed-off-by: Claudiu Beznea <claudiu.beznea.uj@bp.renesas.com>
+Link: https://patch.msgid.link/20260119195252.3362486-3-claudiu.beznea.uj@bp.renesas.com
+Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Tommaso Merciai <tommaso.merciai.xr@bp.renesas.com>
+Signed-off-by: Pavel Machek <pavel@nabladev.com>
+---
+ sound/soc/sh/rz-ssi.c | 6 ++----
+ 1 file changed, 2 insertions(+), 4 deletions(-)
+
+diff --git a/sound/soc/sh/rz-ssi.c b/sound/soc/sh/rz-ssi.c
+index 30bcc98bcf2e1..86ae5869cae7d 100644
+--- a/sound/soc/sh/rz-ssi.c
++++ b/sound/soc/sh/rz-ssi.c
+@@ -612,7 +612,8 @@ static irqreturn_t rz_ssi_interrupt(int irq, void *data)
+ 		return IRQ_HANDLED; /* Left over TX/RX interrupt */
+ 
+ 	if (irq == ssi->irq_int) { /* error or idle */
+-		bool is_stopped = false;
++		bool is_stopped = !!(ssisr & (SSISR_RUIRQ | SSISR_ROIRQ |
++					      SSISR_TUIRQ | SSISR_TOIRQ));
+ 		int i, count;
+ 
+ 		if (rz_ssi_is_dma_enabled(ssi))
+@@ -620,9 +621,6 @@ static irqreturn_t rz_ssi_interrupt(int irq, void *data)
+ 		else
+ 			count = 1;
+ 
+-		if (ssisr & (SSISR_RUIRQ | SSISR_ROIRQ | SSISR_TUIRQ | SSISR_TOIRQ))
+-			is_stopped = true;
+-
+ 		if (ssi->capture.substream && is_stopped) {
+ 			if (ssisr & SSISR_RUIRQ)
+ 				strm_capture->uerr_num++;

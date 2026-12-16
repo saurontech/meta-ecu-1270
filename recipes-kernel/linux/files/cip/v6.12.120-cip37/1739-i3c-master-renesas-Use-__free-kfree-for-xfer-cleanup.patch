@@ -1,0 +1,54 @@
+From 90f87b1d185517ba168db8476eedf0cf13c36115 Mon Sep 17 00:00:00 2001
+From: Felix Gu <ustc.gu@gmail.com>
+Date: Tue, 17 Nov 2026 13:50:05 +0200
+Subject: [PATCH 1739/2613] i3c: master: renesas: Use __free(kfree) for xfer
+ cleanup in renesas_i3c_send_ccc_cmd()
+
+commit 57c91ca3dd87e58d635ecbcf9635aaead2f2b1de upstream.
+
+Use __free(kfree) for automatic cleanup, matching the pattern already
+used in other functions in this driver.
+
+Signed-off-by: Felix Gu <ustc.gu@gmail.com>
+Tested-by: Tommaso Merciai <tommaso.merciai.xr@bp.renesas.com>
+Reviewed-by: Tommaso Merciai <tommaso.merciai.xr@bp.renesas.com>
+Reviewed-by: Frank Li <Frank.Li@nxp.com>
+Link: https://patch.msgid.link/20260406-renesas-v3-2-4b724d7708f4@gmail.com
+Signed-off-by: Alexandre Belloni <alexandre.belloni@bootlin.com>
+Signed-off-by: Claudiu Beznea <claudiu.beznea.uj@bp.renesas.com>
+Reviewed-by: Nobuhiro Iwamatsu <nobuhiro.iwamatsu.x90@mail.toshiba>
+Signed-off-by: Pavel Machek <pavel@nabladev.com>
+---
+ drivers/i3c/master/renesas-i3c.c | 5 +----
+ 1 file changed, 1 insertion(+), 4 deletions(-)
+
+diff --git a/drivers/i3c/master/renesas-i3c.c b/drivers/i3c/master/renesas-i3c.c
+index 8e8b78fb233b8..e2ea43599ee0c 100644
+--- a/drivers/i3c/master/renesas-i3c.c
++++ b/drivers/i3c/master/renesas-i3c.c
+@@ -748,7 +748,6 @@ static int renesas_i3c_send_ccc_cmd(struct i3c_master_controller *m,
+ 					   struct i3c_ccc_cmd *ccc)
+ {
+ 	struct renesas_i3c *i3c = to_renesas_i3c(m);
+-	struct renesas_i3c_xfer *xfer;
+ 	struct renesas_i3c_cmd *cmd;
+ 	int ret, pos = 0;
+ 
+@@ -758,7 +757,7 @@ static int renesas_i3c_send_ccc_cmd(struct i3c_master_controller *m,
+ 			return pos;
+ 	}
+ 
+-	xfer = renesas_i3c_alloc_xfer(i3c, 1);
++	struct renesas_i3c_xfer *xfer __free(kfree) = renesas_i3c_alloc_xfer(i3c, 1);
+ 	if (!xfer)
+ 		return -ENOMEM;
+ 
+@@ -807,8 +806,6 @@ static int renesas_i3c_send_ccc_cmd(struct i3c_master_controller *m,
+ 	if (ret)
+ 		ccc->err = I3C_ERROR_M2;
+ 
+-	kfree(xfer);
+-
+ 	return ret;
+ }
+ 

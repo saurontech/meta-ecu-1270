@@ -1,0 +1,58 @@
+From 38c26e9704b2d62e5f1d620bb60ad9f61a1c2099 Mon Sep 17 00:00:00 2001
+From: Claudiu Beznea <claudiu.beznea.uj@bp.renesas.com>
+Date: Thu, 26 Nov 2026 17:01:14 +0100
+Subject: [PATCH 2606/2613] ASoC: renesas: rz-ssi: Drop the & operator in front
+ of function name
+
+commit c7a4c368e7135046c358ff15c4f7897e2522dedc upstream.
+
+There is no need for & operator in front of the function name. Drop it.
+
+Signed-off-by: Claudiu Beznea <claudiu.beznea.uj@bp.renesas.com>
+Link: https://patch.msgid.link/20260119195252.3362486-4-claudiu.beznea.uj@bp.renesas.com
+Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Tommaso Merciai <tommaso.merciai.xr@bp.renesas.com>
+Signed-off-by: Pavel Machek <pavel@nabladev.com>
+---
+ sound/soc/sh/rz-ssi.c | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/sound/soc/sh/rz-ssi.c b/sound/soc/sh/rz-ssi.c
+index 86ae5869cae7d..11165dafe51a2 100644
+--- a/sound/soc/sh/rz-ssi.c
++++ b/sound/soc/sh/rz-ssi.c
+@@ -1196,7 +1196,7 @@ static int rz_ssi_probe(struct platform_device *pdev)
+ 		goto err_release_dma_chs;
+ 	}
+ 
+-	ret = devm_request_irq(dev, ssi->irq_int, &rz_ssi_interrupt,
++	ret = devm_request_irq(dev, ssi->irq_int, rz_ssi_interrupt,
+ 			       0, dev_name(dev), ssi);
+ 	if (ret < 0) {
+ 		dev_err_probe(dev, ret, "irq request error (int_req)\n");
+@@ -1213,7 +1213,7 @@ static int rz_ssi_probe(struct platform_device *pdev)
+ 				return ssi->irq_rt;
+ 
+ 			ret = devm_request_irq(dev, ssi->irq_rt,
+-					       &rz_ssi_interrupt, 0,
++					       rz_ssi_interrupt, 0,
+ 					       dev_name(dev), ssi);
+ 			if (ret < 0)
+ 				return dev_err_probe(dev, ret,
+@@ -1226,14 +1226,14 @@ static int rz_ssi_probe(struct platform_device *pdev)
+ 				return ssi->irq_rx;
+ 
+ 			ret = devm_request_irq(dev, ssi->irq_tx,
+-					       &rz_ssi_interrupt, 0,
++					       rz_ssi_interrupt, 0,
+ 					       dev_name(dev), ssi);
+ 			if (ret < 0)
+ 				return dev_err_probe(dev, ret,
+ 						"irq request error (dma_tx)\n");
+ 
+ 			ret = devm_request_irq(dev, ssi->irq_rx,
+-					       &rz_ssi_interrupt, 0,
++					       rz_ssi_interrupt, 0,
+ 					       dev_name(dev), ssi);
+ 			if (ret < 0)
+ 				return dev_err_probe(dev, ret,

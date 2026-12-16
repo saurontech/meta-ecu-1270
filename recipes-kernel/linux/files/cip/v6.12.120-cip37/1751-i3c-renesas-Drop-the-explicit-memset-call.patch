@@ -1,0 +1,34 @@
+From 61369b1384815d3ec65b4b6afd8bfc3bee480e1b Mon Sep 17 00:00:00 2001
+From: Claudiu Beznea <claudiu.beznea.uj@bp.renesas.com>
+Date: Tue, 17 Nov 2026 13:50:17 +0200
+Subject: [PATCH 1751/2613] i3c: renesas: Drop the explicit memset() call
+
+commit 5e0b4ae8017782c5495f96f924b28fa447682a36 upstream.
+
+Drop the explicit memset() call on struct i3c_device_info object, as it is
+already initialized at declaration through compiler initialization.
+
+Reviewed-by: Frank Li <Frank.Li@nxp.com>
+Signed-off-by: Claudiu Beznea <claudiu.beznea.uj@bp.renesas.com>
+Tested-by: Tommaso Merciai <tommaso.merciai.xr@bp.renesas.com>
+Link: https://patch.msgid.link/20260713130545.568657-13-claudiu.beznea+renesas@tuxon.dev
+Signed-off-by: Alexandre Belloni <alexandre.belloni@bootlin.com>
+Signed-off-by: Claudiu Beznea <claudiu.beznea.uj@bp.renesas.com>
+Reviewed-by: Nobuhiro Iwamatsu <nobuhiro.iwamatsu.x90@mail.toshiba>
+Signed-off-by: Pavel Machek <pavel@nabladev.com>
+---
+ drivers/i3c/master/renesas-i3c.c | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/drivers/i3c/master/renesas-i3c.c b/drivers/i3c/master/renesas-i3c.c
+index 7f3fbf823d15b..f7010ab3d8f5b 100644
+--- a/drivers/i3c/master/renesas-i3c.c
++++ b/drivers/i3c/master/renesas-i3c.c
+@@ -639,7 +639,6 @@ static int renesas_i3c_bus_init(struct i3c_master_controller *m)
+ 	i3c->dyn_addr = ret;
+ 	renesas_writel(i3c->regs, MSDVAD, MSDVAD_MDYAD(ret) | MSDVAD_MDYADV);
+ 
+-	memset(&info, 0, sizeof(info));
+ 	info.dyn_addr = ret;
+ 	return i3c_master_set_info(&i3c->base, &info);
+ }

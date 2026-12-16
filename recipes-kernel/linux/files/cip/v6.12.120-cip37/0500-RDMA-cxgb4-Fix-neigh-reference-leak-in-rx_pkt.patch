@@ -1,0 +1,34 @@
+From 83ac907110d9780f2fb9bb15c2dcd9c92a4e4d4e Mon Sep 17 00:00:00 2001
+From: Wentao Liang <vulab@iscas.ac.cn>
+Date: Wed, 16 Sep 2026 18:35:30 +0000
+Subject: [PATCH 0500/2613] RDMA/cxgb4: Fix neigh reference leak in rx_pkt()
+
+[ Upstream commit 5fb3051aa4611ae18e304814fb1b74a30065fd85 ]
+
+If ip_dev_find() fails on the loopback path the code jumps to
+free_dst without releasing the neighbour reference taken by
+dst_neigh_lookup_skb(), leaking one neigh reference.
+
+Release the neighbour before jumping to free_dst.
+
+Fixes: ef42520240aa ("RDMA/cxgb4: add null-ptr-check after ip_dev_find()")
+Signed-off-by: Wentao Liang <vulab@iscas.ac.cn>
+Link: https://patch.msgid.link/20260916183530.2092534-1-vulab@iscas.ac.cn
+Signed-off-by: Leon Romanovsky <leon@kernel.org>
+Signed-off-by: Sasha Levin <sashal@kernel.org>
+---
+ drivers/infiniband/hw/cxgb4/cm.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/drivers/infiniband/hw/cxgb4/cm.c b/drivers/infiniband/hw/cxgb4/cm.c
+index 8d753e6e0c719..07cf0026cf1e3 100644
+--- a/drivers/infiniband/hw/cxgb4/cm.c
++++ b/drivers/infiniband/hw/cxgb4/cm.c
+@@ -4156,6 +4156,7 @@ static int rx_pkt(struct c4iw_dev *dev, struct sk_buff *skb)
+ 		pdev = ip_dev_find(&init_net, iph->daddr);
+ 		if (!pdev) {
+ 			pr_err("%s - failed to find device!\n", __func__);
++			neigh_release(neigh);
+ 			goto free_dst;
+ 		}
+ 		e = cxgb4_l2t_get(dev->rdev.lldi.l2t, neigh,
