@@ -5307,10 +5307,10 @@ diff --git a/drivers/ram/k3-ddrss/k3-ddrss.c b/drivers/ram/k3-ddrss/k3-ddrss.c
 index 3ebeb4882a6..dafc7d75370 100644
 --- a/drivers/ram/k3-ddrss/k3-ddrss.c
 +++ b/drivers/ram/k3-ddrss/k3-ddrss.c
-@@ -27,6 +27,11 @@
- #include "lpddr4_structs_if.h"
+@@ -30,6 +30,11 @@
  #include "lpddr4_ctl_regs.h"
- 
+ #include "lpddr4_k3_reg.h"
+
 +#include "../../../board/ti/j722s/j722s_ddr_init_2g.h"
 +#include "../../../board/ti/j722s/j722s_ddr_init_4g.h"
 +#include "../../../board/ti/j722s/j722s_ddr_init_8g.h"

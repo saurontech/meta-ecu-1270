@@ -80,10 +80,16 @@ index 7466eafea0c..1fe93ab972b 100644
  	vsys_io_1v8: regulator-vsys-io-1v8 {
  		compatible = "regulator-fixed";
  		regulator-name = "vsys_io_1v8";
-@@ -202,109 +198,10 @@
+@@ -202,114 +198,10 @@
  		regulator-always-on;
  		regulator-boot-on;
  	};
+-
+-	tlv320_mclk: clock-12288000 {
+-		compatible = "fixed-clock";
+-		clock-frequency = <12288000>;
+-		#clock-cells = <0>;
+-	};
 -
 -	codec_audio: sound {
 -		compatible = "simple-audio-card";
@@ -110,7 +116,7 @@ index 7466eafea0c..1fe93ab972b 100644
 -
 -		sound_master: simple-audio-card,codec {
 -			sound-dai = <&tlv320aic3106>;
--			clocks = <&audio_refclk1>;
+-			clocks = <&tlv320_mclk>;
 -		};
 -	};
 -
@@ -179,7 +185,6 @@ index 7466eafea0c..1fe93ab972b 100644
  
  &main_pmx0 {
  
--	/delete-property/ interrupts;
 -	main_mcan0_pins_default: main-mcan0-default-pins {
 -		pinctrl-single,pins = <
 -			J722S_IOPAD(0x1dc, PIN_INPUT, 0) /* (C22) MCAN0_RX */
@@ -190,7 +195,7 @@ index 7466eafea0c..1fe93ab972b 100644
  	main_i2c0_pins_default: main-i2c0-default-pins {
  		pinctrl-single,pins = <
  			J722S_IOPAD(0x01e0, PIN_INPUT_PULLUP, 0) /* (D23) I2C0_SCL */
-@@ -313,39 +210,25 @@
+@@ -318,39 +210,25 @@
  		bootph-all;
  	};
  
@@ -236,7 +241,7 @@ index 7466eafea0c..1fe93ab972b 100644
  		>;
  		bootph-all;
  	};
-@@ -363,27 +246,17 @@
+@@ -368,27 +246,17 @@
  		bootph-all;
  	};
  
@@ -269,7 +274,7 @@ index 7466eafea0c..1fe93ab972b 100644
  		>;
  		bootph-all;
  	};
-@@ -406,107 +279,76 @@
+@@ -411,101 +279,76 @@
  		bootph-all;
  	};
  
@@ -293,15 +298,10 @@ index 7466eafea0c..1fe93ab972b 100644
 +			// RECOVERY KEY
 +			J722S_IOPAD(0x000c, PIN_INPUT, 7) /* (K27) OSPI0_D0.GPIO0_3 GPIO_RESETn */
  
--	audio_ext_refclk1_pins_default: audio-ext-refclk1-default-pins {
--		pinctrl-single,pins = <
--			J722S_IOPAD(0x00a0, PIN_OUTPUT, 1) /* (N24) GPMC0_WPn.AUDIO_EXT_REFCLK1 */
--		>;
--	};
 +			// BOARD ID
 +			J722S_IOPAD(0x00b8, PIN_INPUT, 7) /* (W27) VOUT0_DATA0.GPIO0_45 BID0 */
 +			J722S_IOPAD(0x00bc, PIN_INPUT, 7) /* (W25) VOUT0_DATA1.GPIO0_46 BID1 */	
- 
++
 -	pmic_irq_pins_default: pmic-irq-default-pins {
 -		pinctrl-single,pins = <
 -			J722S_IOPAD(0x030, PIN_INPUT, 7) /* (K23) GPIO0_12 */
@@ -426,7 +426,7 @@ index 7466eafea0c..1fe93ab972b 100644
  };
  
  &main_uart0 {
-@@ -516,42 +358,8 @@
+@@ -515,42 +358,8 @@
  	bootph-all;
  };
  
@@ -469,7 +469,7 @@ index 7466eafea0c..1fe93ab972b 100644
  	wkup_uart0_pins_default: wkup-uart0-default-pins {
  		pinctrl-single,pins = <
  			J722S_MCU_IOPAD(0x02c, PIN_INPUT, 0)	/* (C7) WKUP_UART0_CTSn */
-@@ -585,93 +393,6 @@
+@@ -584,87 +393,6 @@
  	clock-frequency = <400000>;
  	status = "okay";
  	bootph-all;
@@ -554,16 +554,10 @@ index 7466eafea0c..1fe93ab972b 100644
 -			};
 -	       };
 -	};
--};
--
--&k3_clks {
--	/* Configure AUDIO_EXT_REFCLK1 pin as output */
--	pinctrl-names = "default";
--	pinctrl-0 = <&audio_ext_refclk1_pins_default>;
  };
  
  &main_i2c0 {
-@@ -680,334 +401,14 @@
+@@ -673,337 +401,14 @@
  	clock-frequency = <400000>;
  	status = "okay";
  	bootph-all;
@@ -728,6 +722,9 @@ index 7466eafea0c..1fe93ab972b 100644
 -		clocks = <&edp0_refclk>;
 -
 -		enable-gpios = <&exp2 1 GPIO_ACTIVE_HIGH>;
+-
+-		interrupt-parent = <&exp2>;
+-		interrupts = <11 IRQ_TYPE_EDGE_RISING>;
 -
 -		vpll-supply = <&vsys_io_1v8>;
 -		vccio-supply = <&vsys_io_1v8>;
@@ -901,7 +898,7 @@ index 7466eafea0c..1fe93ab972b 100644
  };
  
  &sdhci0 {
-@@ -1025,10 +426,39 @@
+@@ -1021,10 +426,39 @@
  	pinctrl-0 = <&main_mmc1_pins_default>;
  	ti,driver-strength-ohm = <50>;
  	disable-wp;
@@ -941,7 +938,7 @@ index 7466eafea0c..1fe93ab972b 100644
  &mailbox0_cluster0 {
  	status = "okay";
  
-@@ -1132,10 +562,6 @@
+@@ -1129,10 +563,6 @@
  		      <J722S_SERDES1_LANE0_PCIE0_LANE0>;
  };
  
@@ -952,7 +949,7 @@ index 7466eafea0c..1fe93ab972b 100644
  &serdes0 {
  	status = "okay";
  	serdes0_usb_link: phy@0 {
-@@ -1147,42 +573,16 @@
+@@ -1144,42 +574,16 @@
  	};
  };
  
@@ -996,7 +993,7 @@ index 7466eafea0c..1fe93ab972b 100644
  &usbss1 {
  	pinctrl-names = "default";
  	pinctrl-0 = <&main_usb1_pins_default>;
-@@ -1197,143 +597,3 @@
+@@ -1194,143 +598,3 @@
  	phy-names = "cdns3,usb3-phy";
  };
  
