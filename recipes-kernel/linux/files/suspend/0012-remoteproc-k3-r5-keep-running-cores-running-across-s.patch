@@ -1,0 +1,79 @@
+From 89585b82d0d90e7ff79a57d2cce62f3ccf5768a3 Mon Sep 17 00:00:00 2001
+From: "suricata.lu" <suricata.lu@gmail.com>
+Date: Sat, 19 Dec 2026 22:03:14 +0800
+Subject: [PATCH 12/12] remoteproc: k3-r5: keep running cores running across
+ system suspend
+
+On ECU-1270 (J722S) the DM firmware has no low power mode support
+(fw_caps 0x101) and the R5F firmware does not answer
+RP_MBOX_SUSPEND_SYSTEM. k3_r5_suspend() then waits 5 seconds and adds a
+PM QoS request to keep the core powered. genpd does not look at PM QoS
+in system suspend, and ti_sci_pd_suspend(), which turns the request
+into a TI-SCI constraint, is only installed for DM managed low power
+mode. So genpd powers off the cluster power domain while the core runs,
+and after resume the core no longer answers.
+
+A core that answers RP_MBOX_SUSPEND_ACK is shut down and booted again
+after resume instead. On this board the MCU R5F fails to boot on the
+second suspend cycle: the DM rejects its module reset (-ENODEV).
+
+Send no suspend message to running cores. Leave them running and put
+the cluster device on the wakeup path, so that genpd keeps its power
+domain on (the TI-SCI PM domains have GENPD_FLAG_ACTIVE_WAKEUP).
+Cores that are not running take the old path.
+
+Upstream-Status: Inappropriate [ECU-1270 choice: R5F cores keep running during s2idle]
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ drivers/remoteproc/ti_k3_r5_remoteproc.c | 21 +++++++++++++++++++++
+ 1 file changed, 21 insertions(+)
+
+diff --git a/drivers/remoteproc/ti_k3_r5_remoteproc.c b/drivers/remoteproc/ti_k3_r5_remoteproc.c
+index 0ea868d290127..8b0acde747451 100644
+--- a/drivers/remoteproc/ti_k3_r5_remoteproc.c
++++ b/drivers/remoteproc/ti_k3_r5_remoteproc.c
+@@ -642,6 +642,7 @@ static int k3_r5_suspend_late(struct device *dev)
+ {
+ 	struct k3_r5_cluster *cluster = dev_get_drvdata(dev);
+ 	struct k3_r5_core *core;
++	bool keep_on = false;
+ 	int ret = 0;
+ 
+ 	list_for_each_entry(core, &cluster->cores, elem) {
+@@ -655,12 +656,32 @@ static int k3_r5_suspend_late(struct device *dev)
+ 		 * supported
+ 		 */
+ 		if (kproc->pm_notifier.notifier_call) {
++			/*
++			 * Keep a running core running: send no suspend message.
++			 * Without low power mode support in the DM firmware,
++			 * nothing keeps the cluster power domain on after the
++			 * suspend message times out, and a core that was shut
++			 * down cannot always be booted again after resume.
++			 */
++			if (rproc->state == RPROC_RUNNING) {
++				dev_dbg(dev, "%s left running\n", dev_name(kproc->dev));
++				keep_on = true;
++				continue;
++			}
+ 			ret = k3_r5_suspend(rproc);
+ 			if (ret)
+ 				return ret;
+ 		}
+ 	}
+ 
++	/*
++	 * genpd keeps the power domain of a device on the wakeup path on when
++	 * the domain has GENPD_FLAG_ACTIVE_WAKEUP (set for the TI-SCI PM
++	 * domains), so the running cores keep their power.
++	 */
++	if (keep_on)
++		device_set_wakeup_path(dev);
++
+ 	return 0;
+ }
+ 
+-- 
+2.43.0
+

@@ -1,0 +1,116 @@
+From adc30c68874d904debbcbb70a36c7c6a292e56d5 Mon Sep 17 00:00:00 2001
+From: "Thomas Richard (TI.com)" <thomas.richard@bootlin.com>
+Date: Thu, 20 Nov 2025 22:01:38 +0530
+Subject: [PATCH 01/12] UPSTREAM: firmware: ti_sci: set IO Isolation only if
+ the firmware is capable
+
+commit 999e9bc953e321651d69556fdd5dfd178f96f128 upstream.
+
+Prevent calling ti_sci_cmd_set_io_isolation() on firmware that does not
+support the IO_ISOLATION capability. Add the MSG_FLAG_CAPS_IO_ISOLATION
+capability flag and check it before attempting to set IO isolation during
+suspend/resume operations.
+
+Without this check, systems with older firmware may experience undefined
+behavior or errors when entering/exiting suspend states.
+
+Link: https://lore.kernel.org/all/20251031-ti-sci-io-isolation-v2-1-60d826b65949@bootlin.com/
+Fixes: ec24643bdd62 ("firmware: ti_sci: Add system suspend and resume call")
+Signed-off-by: Thomas Richard (TI.com) <thomas.richard@bootlin.com>
+Signed-off-by: Abhash Kumar Jha <a-kumar2@ti.com>
+(cherry picked from commit b895fab3605ec92c78ce246808a5e5df93b58a90)
+Upstream-Status: Backport [ti-linux-6.12.y b895fab3605e; mainline 999e9bc953e3]
+---
+ drivers/firmware/ti_sci.c | 36 +++++++++++++++++++++---------------
+ drivers/firmware/ti_sci.h |  4 ++++
+ 2 files changed, 25 insertions(+), 15 deletions(-)
+
+diff --git a/drivers/firmware/ti_sci.c b/drivers/firmware/ti_sci.c
+index 41534daf5371f..8abee52452c16 100644
+--- a/drivers/firmware/ti_sci.c
++++ b/drivers/firmware/ti_sci.c
+@@ -3771,12 +3771,14 @@ static int __maybe_unused ti_sci_suspend_noirq(struct device *dev)
+ 	struct ti_sci_info *info = dev_get_drvdata(dev);
+ 	int ret = 0;
+ 
+-	ret = ti_sci_cmd_set_io_isolation(&info->handle, TISCI_MSG_VALUE_IO_ENABLE);
+-	if (ret) {
+-		dev_err(dev, "%s: Failed to suspend. Abort entering low power mode.\n", __func__);
+-		if (ti_sci_cmd_lpm_abort(&info->handle))
+-			dev_err(dev, "%s: Failed to abort.\n", __func__);
+-		return ret;
++	if (info->fw_caps & MSG_FLAG_CAPS_IO_ISOLATION) {
++		ret = ti_sci_cmd_set_io_isolation(&info->handle, TISCI_MSG_VALUE_IO_ENABLE);
++		if (ret) {
++			dev_err(dev, "%s: Failed to suspend. Abort entering low power mode.\n", __func__);
++			if (ti_sci_cmd_lpm_abort(&info->handle))
++				dev_err(dev, "%s: Failed to abort.\n", __func__);
++			return ret;
++		}
+ 	}
+ 
+ 	return 0;
+@@ -3794,14 +3796,16 @@ static int __maybe_unused ti_sci_resume_noirq(struct device *dev)
+ 	u8 pin;
+ 	u8 mode;
+ 
+-	/* Resume GPIO before disabling isolation to maintain GPIO state */
+-	err = davinci_gpio_resume_all_devices();
+-	if (err)
+-		return err;
++	if (info->fw_caps & MSG_FLAG_CAPS_IO_ISOLATION) {
++		/* Resume GPIO before disabling isolation to maintain GPIO state */
++		err = davinci_gpio_resume_all_devices();
++		if (err)
++			return err;
+ 
+-	ret = ti_sci_cmd_set_io_isolation(&info->handle, TISCI_MSG_VALUE_IO_DISABLE);
+-	if (ret)
+-		return ret;
++		ret = ti_sci_cmd_set_io_isolation(&info->handle, TISCI_MSG_VALUE_IO_DISABLE);
++		if (ret)
++			return ret;
++	}
+ 
+ 	ret = ti_sci_msg_cmd_lpm_wake_reason(&info->handle, &source, &time, &pin, &mode);
+ 	/* Do not fail to resume on error as the wake reason is not critical */
+@@ -4043,10 +4047,12 @@ static int ti_sci_probe(struct platform_device *pdev)
+ 	}
+ 
+ 	ti_sci_msg_cmd_query_fw_caps(&info->handle, &info->fw_caps);
+-	dev_dbg(dev, "Detected firmware capabilities: %s%s%s\n",
++	dev_dbg(dev, "Detected firmware capabilities: %s%s%s%s%s\n",
+ 		info->fw_caps & MSG_FLAG_CAPS_GENERIC ? "Generic" : "",
+ 		info->fw_caps & MSG_FLAG_CAPS_LPM_PARTIAL_IO ? " Partial-IO" : "",
+-		info->fw_caps & MSG_FLAG_CAPS_LPM_DM_MANAGED ? " DM-Managed" : ""
++		info->fw_caps & MSG_FLAG_CAPS_LPM_DM_MANAGED ? " DM-Managed" : "",
++		info->fw_caps & MSG_FLAG_CAPS_LPM_ABORT ? " LPM-Abort" : "",
++		info->fw_caps & MSG_FLAG_CAPS_IO_ISOLATION ? " IO-Isolation" : ""
+ 	);
+ 
+ 	ti_sci_setup_ops(info);
+diff --git a/drivers/firmware/ti_sci.h b/drivers/firmware/ti_sci.h
+index 6da13df053207..7781b990c1a00 100644
+--- a/drivers/firmware/ti_sci.h
++++ b/drivers/firmware/ti_sci.h
+@@ -148,6 +148,8 @@ struct ti_sci_msg_req_reboot {
+  *		MSG_FLAG_CAPS_GENERIC: Generic capability (LPM not supported)
+  *		MSG_FLAG_CAPS_LPM_PARTIAL_IO: Partial IO in LPM
+  *		MSG_FLAG_CAPS_LPM_DM_MANAGED: LPM can be managed by DM
++ *		MSG_FLAG_CAPS_LPM_ABORT: Abort entry to LPM
++ *		MSG_FLAG_CAPS_IO_ISOLATION: IO Isolation support
+  *
+  * Response to a generic message with message type TI_SCI_MSG_QUERY_FW_CAPS
+  * providing currently available SOC/firmware capabilities. SoC that don't
+@@ -158,6 +160,8 @@ struct ti_sci_msg_resp_query_fw_caps {
+ #define MSG_FLAG_CAPS_GENERIC		TI_SCI_MSG_FLAG(0)
+ #define MSG_FLAG_CAPS_LPM_PARTIAL_IO	TI_SCI_MSG_FLAG(4)
+ #define MSG_FLAG_CAPS_LPM_DM_MANAGED	TI_SCI_MSG_FLAG(5)
++#define MSG_FLAG_CAPS_IO_ISOLATION	TI_SCI_MSG_FLAG(7)
++#define MSG_FLAG_CAPS_LPM_ABORT		TI_SCI_MSG_FLAG(9)
+ #define MSG_MASK_CAPS_LPM		GENMASK_ULL(4, 1)
+ 	u64 fw_caps;
+ } __packed;
+-- 
+2.43.0
+

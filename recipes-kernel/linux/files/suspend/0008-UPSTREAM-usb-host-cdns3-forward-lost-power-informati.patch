@@ -1,0 +1,62 @@
+From 4a25201c35ac9ef37b6262d8b43ed6c73a28f009 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Th=C3=83=C2=A9o=20Lebrun?= <theo.lebrun@bootlin.com>
+Date: Thu, 13 Nov 2025 18:57:51 +0530
+Subject: [PATCH 08/12] UPSTREAM: usb: host: cdns3: forward lost power
+ information to xhci
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+commit 3a85c10115407588fad696d6c121d54cd5ba5d72 upstream.
+
+cdns3-plat can know if power was lost across system-wide suspend.
+Forward that information:
+
+ - Grab the lost_power bool from cdns_role_driver::resume(). Store it
+   into the power_lost field in struct xhci_plat_priv.
+
+ - xhci-plat will call xhci_resume() with that value (ORed to whether we
+   are in a hibernation restore).
+
+Link: https://lore.kernel.org/all/20250205-s2r-cdns-v7-0-13658a271c3c@bootlin.com/
+Signed-off-by: ThÃ©o Lebrun <theo.lebrun@bootlin.com>
+Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Abhash Kumar Jha <a-kumar2@ti.com>
+(cherry picked from commit 9673a8f87ce8c42ebf10ada21b6ce52892dfff3e)
+Upstream-Status: Backport [ti-linux-6.12.y 9673a8f87ce8; mainline 3a85c1011540]
+---
+ drivers/usb/cdns3/host.c | 11 +++++++++++
+ 1 file changed, 11 insertions(+)
+
+diff --git a/drivers/usb/cdns3/host.c b/drivers/usb/cdns3/host.c
+index 7ba760ee62e33..f0df114c2b53b 100644
+--- a/drivers/usb/cdns3/host.c
++++ b/drivers/usb/cdns3/host.c
+@@ -138,6 +138,16 @@ static void cdns_host_exit(struct cdns *cdns)
+ 	cdns_drd_host_off(cdns);
+ }
+ 
++static int cdns_host_resume(struct cdns *cdns, bool power_lost)
++{
++	struct usb_hcd *hcd = platform_get_drvdata(cdns->host_dev);
++	struct xhci_plat_priv *priv = hcd_to_xhci_priv(hcd);
++
++	priv->power_lost = power_lost;
++
++	return 0;
++}
++
+ int cdns_host_init(struct cdns *cdns)
+ {
+ 	struct cdns_role_driver *rdrv;
+@@ -148,6 +158,7 @@ int cdns_host_init(struct cdns *cdns)
+ 
+ 	rdrv->start	= __cdns_host_init;
+ 	rdrv->stop	= cdns_host_exit;
++	rdrv->resume	= cdns_host_resume;
+ 	rdrv->state	= CDNS_ROLE_STATE_INACTIVE;
+ 	rdrv->name	= "host";
+ 
+-- 
+2.43.0
+

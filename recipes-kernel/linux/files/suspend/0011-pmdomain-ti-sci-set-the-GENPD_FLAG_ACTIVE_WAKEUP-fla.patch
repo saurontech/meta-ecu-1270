@@ -1,0 +1,43 @@
+From 2c5b35714c22c221c17d494828bf7e4feadc0759 Mon Sep 17 00:00:00 2001
+From: Thomas Richard <thomas.richard@bootlin.com>
+Date: Tue, 22 Oct 2024 10:23:36 +0200
+Subject: [PATCH 11/12] pmdomain: ti-sci: set the GENPD_FLAG_ACTIVE_WAKEUP flag
+ for all PM domains
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+With this flag, if a device is marked on the wakeup path, the corresponding
+PM domain is kept powered on.
+
+This commit fixes the no_console_suspend support for some TI platforms
+(tested on J7200). In case of no_console_suspend the serial core marks the
+device on the wakeup path, but without this patch the power domain is
+powered off anyway.
+
+Suggested-by: Théo Lebrun <theo.lebrun@bootlin.com>
+Signed-off-by: Thomas Richard <thomas.richard@bootlin.com>
+Reviewed-by: Kevin Hilman <khilman@baylibre.com>
+Link: https://lore.kernel.org/r/20241022-8250-omap-no-console-suspend-v2-1-cc3d102b8a1e@bootlin.com
+Signed-off-by: Ulf Hansson <ulf.hansson@linaro.org>
+(cherry picked from commit 15d392281d0649e6e62427bd368159ceb4ce4334)
+Upstream-Status: Backport [mainline 15d392281d06]
+---
+ drivers/pmdomain/ti/ti_sci_pm_domains.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/drivers/pmdomain/ti/ti_sci_pm_domains.c b/drivers/pmdomain/ti/ti_sci_pm_domains.c
+index a6c704e6f6847..7bb109665c531 100644
+--- a/drivers/pmdomain/ti/ti_sci_pm_domains.c
++++ b/drivers/pmdomain/ti/ti_sci_pm_domains.c
+@@ -316,6 +316,7 @@ static int ti_sci_pm_domain_probe(struct platform_device *pdev)
+ 
+ 				pd->pd.power_off = ti_sci_pd_power_off;
+ 				pd->pd.power_on = ti_sci_pd_power_on;
++				pd->pd.flags |= GENPD_FLAG_ACTIVE_WAKEUP;
+ 				pd->idx = args.args[0];
+ 				pd->parent = pd_provider;
+ 				/*
+-- 
+2.43.0
+
