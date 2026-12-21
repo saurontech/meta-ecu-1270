@@ -1,0 +1,72 @@
+From df389107fde4485aeb8c32a14b5fddecdff61f50 Mon Sep 17 00:00:00 2001
+From: "suricata.lu" <suricata.lu@gmail.com>
+Date: Mon, 21 Dec 2026 14:32:14 +0800
+Subject: [PATCH 10/12] remoteproc: k3-dsp: keep running cores running across
+ system suspend
+
+On ECU-1270 (J722S) the C7x echo firmware does not answer
+RP_MBOX_SUSPEND_SYSTEM (the driver waits 5 seconds), and once it has
+received the message it no longer answers rpmsg.
+TI works around this in ti-linux-6.12.y ba5b42c82a6a ("TI: HACK:
+remoteproc: k3-dsp: Don't send suspend msg for J7* devices"): send no
+message, shut the C7x down at suspend and boot it again after resume.
+
+Booting the C7x again is not reliable on this board. The firmware can
+hang early in its start-up (interrupts off, before its RTOS tasks and
+IPC are set up) when a mailbox message from another RTOS core is
+already waiting in its FIFO. At resume the C7x cores are booted one
+after the other, and C7x_0 sends a message to C7x_1 while C7x_1 is
+still off. With such a message waiting, 2 of 6 C7x_1 boots hung; after
+reading the message out first, 40 of 40 booted. A hung C7x cannot be
+stopped (no shutdown answer), its unread mailbox messages make the
+next suspend fail, and only a power cycle brings it back.
+
+Send no suspend message to running cores and leave them running. The
+C7x has no power domain in the device tree, its TI-SCI device stays
+requested, and the DM firmware (no low power mode, fw_caps 0x101) does
+not power it off, so the core keeps running through s2idle. Cores that
+are not running take the old path.
+
+Upstream-Status: Inappropriate [ECU-1270 choice: C7x cores keep running during s2idle]
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ drivers/remoteproc/ti_k3_dsp_remoteproc.c | 21 ++++++++++++++++++++-
+ 1 file changed, 20 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/remoteproc/ti_k3_dsp_remoteproc.c b/drivers/remoteproc/ti_k3_dsp_remoteproc.c
+index 90b1c690d7c7b..09642274695d1 100644
+--- a/drivers/remoteproc/ti_k3_dsp_remoteproc.c
++++ b/drivers/remoteproc/ti_k3_dsp_remoteproc.c
+@@ -247,8 +247,27 @@ static const struct of_device_id k3_dsp_of_match[] = {
+ };
+ MODULE_DEVICE_TABLE(of, k3_dsp_of_match);
+ 
++static int k3_dsp_suspend_late(struct device *dev)
++{
++	struct k3_rproc *kproc = dev_get_drvdata(dev);
++
++	/*
++	 * Keep a running core running: send no suspend message and do not
++	 * shut it down. The C7x firmware does not survive the suspend
++	 * message, and booting it again after resume can hang it in its
++	 * start-up. The C7x has no power domain in the device tree and its
++	 * TI-SCI device stays requested, so it keeps its power.
++	 */
++	if (kproc->rproc->state == RPROC_RUNNING) {
++		dev_dbg(dev, "left running\n");
++		return 0;
++	}
++
++	return k3_rproc_suspend_late(dev);
++}
++
+ static const struct dev_pm_ops k3_dsp_pm_ops = {
+-	LATE_SYSTEM_SLEEP_PM_OPS(k3_rproc_suspend_late, NULL)
++	LATE_SYSTEM_SLEEP_PM_OPS(k3_dsp_suspend_late, NULL)
+ };
+ 
+ static struct platform_driver k3_dsp_rproc_driver = {
+-- 
+2.43.0
+
