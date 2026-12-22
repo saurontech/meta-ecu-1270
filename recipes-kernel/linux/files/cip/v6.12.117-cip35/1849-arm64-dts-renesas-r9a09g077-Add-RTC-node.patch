@@ -1,0 +1,44 @@
+From 7a000cf0a9b3daf355cdc6a2c898031dfe84d1c2 Mon Sep 17 00:00:00 2001
+From: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Date: Wed, 11 Nov 2026 09:18:58 +0000
+Subject: [PATCH 1849/1852] arm64: dts: renesas: r9a09g077: Add RTC node
+
+commit 1e3a5bc8da6e6fb1a1167b6a4cf9c2d3e2a546e3 upstream.
+
+Add Real Time Clock (RTC) node to SoC DTSI.
+
+Signed-off-by: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Reviewed-by: Geert Uytterhoeven <geert+renesas@glider.be>
+Link: https://patch.msgid.link/20260824075936.2904336-2-prabhakar.mahadev-lad.rj@bp.renesas.com
+Signed-off-by: Geert Uytterhoeven <geert+renesas@glider.be>
+Signed-off-by: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Signed-off-by: Nobuhiro Iwamatsu <nobuhiro.iwamatsu.x90@mail.toshiba>
+Reviewed-by: Pavel Machek <pavel@nabladev.com>
+---
+ arch/arm64/boot/dts/renesas/r9a09g077.dtsi | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/renesas/r9a09g077.dtsi b/arch/arm64/boot/dts/renesas/r9a09g077.dtsi
+index ef84bb19ec63a..0a741b76467f4 100644
+--- a/arch/arm64/boot/dts/renesas/r9a09g077.dtsi
++++ b/arch/arm64/boot/dts/renesas/r9a09g077.dtsi
+@@ -1107,6 +1107,19 @@ pinctrl: pinctrl@802c0000 {
+ 			power-domains = <&cpg>;
+ 		};
+ 
++		rtc0: rtc@81009000 {
++			compatible = "renesas,r9a09g077-rtc";
++			reg = <0 0x81009000 0 0x1000>;
++			interrupts = <GIC_SPI 495 IRQ_TYPE_EDGE_RISING>,
++				     <GIC_SPI 497 IRQ_TYPE_EDGE_RISING>,
++				     <GIC_SPI 496 IRQ_TYPE_EDGE_RISING>;
++			interrupt-names = "alarm", "timer", "pps";
++			clocks = <&cpg CPG_MOD 605>, <&cpg CPG_CORE R9A09G077_PCLKRTC>;
++			clock-names = "hclk", "xtal";
++			power-domains = <&cpg>;
++			status = "disabled";
++		};
++
+ 		gic: interrupt-controller@83000000 {
+ 			compatible = "arm,gic-v3";
+ 			reg = <0x0 0x83000000 0 0x40000>,

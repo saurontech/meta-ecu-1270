@@ -1,0 +1,71 @@
+From 53b74f8fb3711a5bc950e4fee33be2f3ade58614 Mon Sep 17 00:00:00 2001
+From: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Date: Mon, 9 Nov 2026 12:14:32 +0000
+Subject: [PATCH 1811/1852] media: dt-bindings: media: renesas,vsp1: Document
+ RZ/T2H and RZ/N2H SoCs
+
+commit e98a1f15787430ed131207e83ba2f2b35dafafe3 upstream.
+
+Document the VSP2 blocks present on the RZ/T2H and RZ/N2H SoCs.
+
+The VSP2 implementation on these SoCs is identical to that on the
+RZ/G2L SoC.
+
+Update the schema to disallow the "resets" property for these SoCs to
+reflect the hardware integration.
+
+Signed-off-by: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Reviewed-by: Laurent Pinchart <laurent.pinchart+renesas@ideasonboard.com>
+Reviewed-by: Rob Herring (Arm) <robh@kernel.org>
+Link: https://patch.msgid.link/20260430100929.1088281-3-prabhakar.mahadev-lad.rj@bp.renesas.com
+Signed-off-by: Laurent Pinchart <laurent.pinchart+renesas@ideasonboard.com>
+Signed-off-by: Hans Verkuil <hverkuil+cisco@kernel.org>
+Signed-off-by: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Signed-off-by: Nobuhiro Iwamatsu <nobuhiro.iwamatsu.x90@mail.toshiba>
+Reviewed-by: Pavel Machek <pavel@nabladev.com>
+---
+ .../devicetree/bindings/media/renesas,vsp1.yaml | 17 ++++++++++++++++-
+ 1 file changed, 16 insertions(+), 1 deletion(-)
+
+diff --git a/Documentation/devicetree/bindings/media/renesas,vsp1.yaml b/Documentation/devicetree/bindings/media/renesas,vsp1.yaml
+index 722ae14718e0e..2fa4a1b672e93 100644
+--- a/Documentation/devicetree/bindings/media/renesas,vsp1.yaml
++++ b/Documentation/devicetree/bindings/media/renesas,vsp1.yaml
+@@ -27,6 +27,8 @@ properties:
+               - renesas,r9a07g054-vsp2    # RZ/V2L
+               - renesas,r9a09g056-vsp2    # RZ/V2N
+               - renesas,r9a09g057-vsp2    # RZ/V2H(P)
++              - renesas,r9a09g077-vsp2    # RZ/T2H
++              - renesas,r9a09g087-vsp2    # RZ/N2H
+           - const: renesas,r9a07g044-vsp2 # RZ/G2L fallback
+ 
+   reg:
+@@ -55,7 +57,6 @@ required:
+   - interrupts
+   - clocks
+   - power-domains
+-  - resets
+ 
+ additionalProperties: false
+ 
+@@ -97,6 +98,20 @@ allOf:
+           maxItems: 1
+         clock-names: false
+ 
++  - if:
++      properties:
++        compatible:
++          contains:
++            enum:
++              - renesas,r9a09g077-vsp2
++              - renesas,r9a09g087-vsp2
++    then:
++      properties:
++        resets: false
++    else:
++      required:
++        - resets
++
+ examples:
+   # R8A7790 (R-Car H2) VSP1-S
+   - |

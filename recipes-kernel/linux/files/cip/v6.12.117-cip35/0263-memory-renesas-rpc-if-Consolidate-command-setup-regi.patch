@@ -1,0 +1,56 @@
+From 99935551e5880e598c60d3e609206cec786bd518 Mon Sep 17 00:00:00 2001
+From: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Date: Mon, 2 Nov 2026 21:11:29 +0000
+Subject: [PATCH 0263/1852] memory: renesas-rpc-if: Consolidate command setup
+ register programming
+
+commit 0c49783b0ed5c3d27efb2d0d91a3272db154458d upstream.
+
+Simplify the command setup sequence in xspi_manual_xfer_impl() by
+combining updates to XSPI_CDCTL0 and XSPI_CDTBUF0.
+
+Clear the TRNUM and TRREQ fields in XSPI_CDCTL0 with a single
+regmap_update_bits() call. Likewise, program the command, command size
+and address size fields in XSPI_CDTBUF0 with a single regmap_write(),
+eliminating the subsequent ADDSIZE update. The intermediate write of
+zero to XSPI_CDABUF0 is also redundant, as the register is immediately
+programmed with the transfer address.
+
+Signed-off-by: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Link: https://patch.msgid.link/20260727103449.3188105-6-prabhakar.mahadev-lad.rj@bp.renesas.com
+Signed-off-by: Krzysztof Kozlowski <krzk@kernel.org>
+Signed-off-by: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Signed-off-by: Nobuhiro Iwamatsu <nobuhiro.iwamatsu.x90@mail.toshiba>
+Reviewed-by: Pavel Machek <pavel@nabladev.com>
+---
+ drivers/memory/renesas-rpc-if.c | 14 +++++---------
+ 1 file changed, 5 insertions(+), 9 deletions(-)
+
+diff --git a/drivers/memory/renesas-rpc-if.c b/drivers/memory/renesas-rpc-if.c
+index 883893ff6500c..7ea91f7d519e0 100644
+--- a/drivers/memory/renesas-rpc-if.c
++++ b/drivers/memory/renesas-rpc-if.c
+@@ -636,18 +636,14 @@ static int xspi_manual_xfer_impl(struct rpcif_priv *xspi)
+ 	u32 pos = 0, max = 8;
+ 	int ret = 0;
+ 
+-	regmap_update_bits(xspi->regmap, XSPI_CDCTL0, XSPI_CDCTL0_TRNUM(0x3),
++	/* Clear transaction number and request */
++	regmap_update_bits(xspi->regmap, XSPI_CDCTL0,
++			   XSPI_CDCTL0_TRNUM(0x3) | XSPI_CDCTL0_TRREQ,
+ 			   XSPI_CDCTL0_TRNUM(0));
+ 
+-	regmap_update_bits(xspi->regmap, XSPI_CDCTL0, XSPI_CDCTL0_TRREQ, 0);
+-
+ 	regmap_write(xspi->regmap, XSPI_CDTBUF0,
+-		     XSPI_CDTBUF_CMDSIZE(0x1) | XSPI_CDTBUF_CMD_FIELD(xspi->command));
+-
+-	regmap_write(xspi->regmap, XSPI_CDABUF0, 0);
+-
+-	regmap_update_bits(xspi->regmap, XSPI_CDTBUF0, XSPI_CDTBUF_ADDSIZE(0x7),
+-			   XSPI_CDTBUF_ADDSIZE(xspi->addr_nbytes));
++		     XSPI_CDTBUF_CMDSIZE(0x1) | XSPI_CDTBUF_CMD_FIELD(xspi->command) |
++		     XSPI_CDTBUF_ADDSIZE(xspi->addr_nbytes));
+ 
+ 	regmap_write(xspi->regmap, XSPI_CDABUF0, xspi->smadr);
+ 

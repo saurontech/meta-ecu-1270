@@ -1,0 +1,42 @@
+From 25d8208e56e79ea344c251114aedbafc14c71cbf Mon Sep 17 00:00:00 2001
+From: "Darrick J. Wong" <djwong@kernel.org>
+Date: Tue, 22 Sep 2026 23:01:00 -0700
+Subject: [PATCH 0951/1852] xfs: compute the correct fdblocks/frextents for
+ repair when they're negative
+
+commit f98d007017acf0eaec2e116ff9c0ece735f61bb3 upstream.
+
+LOLLM observed that if either fdblocks or frextents are negative, we'll
+set the CORRUPT flag and exit immediately.  This doesn't work for a
+repair because we still have to walk the filesystem metadata to compute
+the correct summary counters so that we can install the new values.
+Currently we just write zeroes into the summary counters, which isn't
+right.
+
+Cc: stable@vger.kernel.org # v6.9
+Fixes: 4ed080cd7cb077 ("xfs: repair summary counters")
+Signed-off-by: Darrick J. Wong <djwong@kernel.org>
+Assisted-by: LOLLM # finding obvious bugs
+Reviewed-by: Christoph Hellwig <hch@lst.de>
+Signed-off-by: Carlos Maiolino <cem@kernel.org>
+Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+---
+ fs/xfs/scrub/fscounters.c | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/fs/xfs/scrub/fscounters.c b/fs/xfs/scrub/fscounters.c
+index 454f17595c9c9..12a5364a7399f 100644
+--- a/fs/xfs/scrub/fscounters.c
++++ b/fs/xfs/scrub/fscounters.c
+@@ -533,7 +533,10 @@ xchk_fscounters(
+ 			return -EDEADLOCK;
+ 
+ 		xchk_set_corrupt(sc);
+-		return 0;
++
++		/* Need to compute all the fields in fsc for a repair */
++		if (!xchk_could_repair(sc))
++			return 0;
+ 	}
+ 
+ 	/* See if icount is obviously wrong. */

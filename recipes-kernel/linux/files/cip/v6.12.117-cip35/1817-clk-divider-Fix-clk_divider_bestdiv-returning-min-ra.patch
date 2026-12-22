@@ -1,0 +1,135 @@
+From 647e1f2ddc5c9fa031c94bd40c1be1109d016ad1 Mon Sep 17 00:00:00 2001
+From: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Date: Mon, 9 Nov 2026 12:14:38 +0000
+Subject: [PATCH 1817/1852] clk: divider: Fix clk_divider_bestdiv() returning
+ min rate for large rate requests
+
+commit e129a400d8a787e5968e30309fa72859580b263a upstream.
+
+clk_divider_bestdiv() clamps maxdiv using:
+
+    maxdiv = min(ULONG_MAX / rate, maxdiv);
+
+to avoid overflow in rate * i. However, requests like
+clk_round_rate(clk, ULONG_MAX), which are used to determine the maximum
+supported rate of a clock, result in maxdiv being clamped to 1. If no
+valid divider of 1 exists in the table the loop is never entered and
+bestdiv falls back to the maximum divider with the minimum parent rate,
+causing clk_round_rate(clk, ULONG_MAX) to incorrectly return the minimum
+supported rate instead of the maximum.
+
+Fix this by removing the pre-loop maxdiv clamping and replacing the
+unprotected rate * i multiplication with check_mul_overflow(). Guard
+the exact-match short-circuit with !overflow to prevent a clamped
+target_parent_rate of ULONG_MAX from falsely matching parent_rate_saved
+and causing premature loop exit. Break out of the loop after evaluating
+the first overflowing divider since clk_hw_round_rate(parent, ULONG_MAX)
+returns a constant for all subsequent iterations, meaning no better
+candidate can be found, and continuing would cause exponential recursive
+calls in chained divider clocks.
+
+Update the KUnit test expected values to reflect the corrected behaviour:
+  - clk_divider_bestdiv_ulong_max_returns_max_rate: PARENT_RATE_1GHZ / 8
+    (minimum rate, pre-fix) -> PARENT_RATE_1GHZ / 2 (maximum rate)
+  - clk_divider_bestdiv_mux_ulong_max_returns_max_rate: 0 (invalid,
+    pre-fix) -> PARENT_RATE_4GHZ / 2 (maximum rate with mux selecting
+    the 4 GHz parent and applying the smallest table divider of 2)
+
+Signed-off-by: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Reviewed-by: Brian Masney <bmasney@redhat.com>
+Signed-off-by: Brian Masney <bmasney@redhat.com>
+Signed-off-by: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Signed-off-by: Nobuhiro Iwamatsu <nobuhiro.iwamatsu.x90@mail.toshiba>
+Reviewed-by: Pavel Machek <pavel@nabladev.com>
+---
+ drivers/clk/clk-divider.c      | 25 +++++++++++++++++--------
+ drivers/clk/clk-divider_test.c |  4 ++--
+ 2 files changed, 19 insertions(+), 10 deletions(-)
+
+diff --git a/drivers/clk/clk-divider.c b/drivers/clk/clk-divider.c
+index a2c2b5203b0a9..de20082c694f3 100644
+--- a/drivers/clk/clk-divider.c
++++ b/drivers/clk/clk-divider.c
+@@ -15,6 +15,7 @@
+ #include <linux/err.h>
+ #include <linux/string.h>
+ #include <linux/log2.h>
++#include <linux/overflow.h>
+ 
+ /*
+  * DOC: basic adjustable divider clock that cannot gate
+@@ -295,6 +296,7 @@ static int clk_divider_bestdiv(struct clk_hw *hw, struct clk_hw *parent,
+ 	int i, bestdiv = 0;
+ 	unsigned long parent_rate, best = 0, now, maxdiv;
+ 	unsigned long parent_rate_saved = *best_parent_rate;
++	unsigned long target_parent_rate;
+ 
+ 	if (!rate)
+ 		rate = 1;
+@@ -309,15 +311,11 @@ static int clk_divider_bestdiv(struct clk_hw *hw, struct clk_hw *parent,
+ 		return bestdiv;
+ 	}
+ 
+-	/*
+-	 * The maximum divider we can use without overflowing
+-	 * unsigned long in rate * i below
+-	 */
+-	maxdiv = min(ULONG_MAX / rate, maxdiv);
+-
+ 	for (i = _next_div(table, 0, flags); i <= maxdiv;
+ 					     i = _next_div(table, i, flags)) {
+-		if (rate * i == parent_rate_saved) {
++		bool overflow = check_mul_overflow(rate, (unsigned long)i, &target_parent_rate);
++
++		if (!overflow && target_parent_rate == parent_rate_saved) {
+ 			/*
+ 			 * It's the most ideal case if the requested rate can be
+ 			 * divided from parent clock without needing to change
+@@ -326,13 +324,24 @@ static int clk_divider_bestdiv(struct clk_hw *hw, struct clk_hw *parent,
+ 			*best_parent_rate = parent_rate_saved;
+ 			return i;
+ 		}
+-		parent_rate = clk_hw_round_rate(parent, rate * i);
++		/*
++		 * Clamp target_parent_rate to ULONG_MAX on overflow. The true
++		 * required parent rate exceeds what can be represented, so ask
++		 * the parent for the highest rate it can produce. There is no
++		 * point continuing the loop past this since larger dividers
++		 * only move further from the requested rate.
++		 */
++		if (overflow)
++			target_parent_rate = ULONG_MAX;
++		parent_rate = clk_hw_round_rate(parent, target_parent_rate);
+ 		now = DIV_ROUND_UP_ULL((u64)parent_rate, i);
+ 		if (_is_best_div(rate, now, best, flags)) {
+ 			bestdiv = i;
+ 			best = now;
+ 			*best_parent_rate = parent_rate;
+ 		}
++		if (overflow)
++			break;
+ 	}
+ 
+ 	if (!bestdiv) {
+diff --git a/drivers/clk/clk-divider_test.c b/drivers/clk/clk-divider_test.c
+index cb56931456b8f..8ee1614128d09 100644
+--- a/drivers/clk/clk-divider_test.c
++++ b/drivers/clk/clk-divider_test.c
+@@ -61,7 +61,7 @@ static void clk_divider_bestdiv_ulong_max_returns_max_rate(struct kunit *test)
+ 	 * can produce.
+ 	 */
+ 	rate = clk_hw_round_rate(div_hw, ULONG_MAX);
+-	KUNIT_EXPECT_EQ(test, rate, PARENT_RATE_1GHZ / 8);
++	KUNIT_EXPECT_EQ(test, rate, PARENT_RATE_1GHZ / 2);
+ }
+ 
+ /*
+@@ -133,7 +133,7 @@ static void clk_divider_bestdiv_mux_ulong_max_returns_max_rate(struct kunit *tes
+ 						  div_hw));
+ 
+ 	rate = clk_hw_round_rate(div_hw, ULONG_MAX);
+-	KUNIT_EXPECT_EQ(test, rate, 0);
++	KUNIT_EXPECT_EQ(test, rate, PARENT_RATE_4GHZ / 2);
+ }
+ 
+ static struct kunit_case clk_divider_bestdiv_test_cases[] = {

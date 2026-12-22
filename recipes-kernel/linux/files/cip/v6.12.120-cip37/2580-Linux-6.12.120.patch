@@ -1,0 +1,37 @@
+From fa3ff5a9ce6f5ada4510bda0d8b891018a0be4b7 Mon Sep 17 00:00:00 2001
+From: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Date: Mon, 30 Nov 2026 12:47:02 +0100
+Subject: [PATCH 2580/2613] Linux 6.12.120
+
+Link: https://lore.kernel.org/r/20261125143849.205329330@linuxfoundation.org
+Tested-by: SJ Park <sj@kernel.org>
+Tested-by: Salvatore Bonaccorso <carnil@debian.org>
+Tested-by: Florian Fainelli <florian.fainelli@broadcom.com>
+Tested-by: Peter Schneider <pschneider1968@googlemail.com>
+Link: https://lore.kernel.org/r/20261126105709.009001842@linuxfoundation.org
+Tested-by: Brett A C Sheffield <bacs@librecast.net>
+Tested-by: Peter Schneider <pschneider1968@googlemail.com>
+Tested-by: Miguel Ojeda <ojeda@kernel.org>
+Tested-by: Richard Narron <richard@aaazen.com>
+Tested-by: Barry K. Nathan <barryn@pobox.com>
+Tested-by: Sean Lyon <sean@seanlyon.dev>
+Tested-by: Ron Economos <re@w6rz.net>
+Tested-by: Pavel Machek (CIP) <pavel@nabladev.com>
+Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+---
+ Makefile | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/Makefile b/Makefile
+index eb57b2a59cfea..263c09db233df 100644
+--- a/Makefile
++++ b/Makefile
+@@ -1,7 +1,7 @@
+ # SPDX-License-Identifier: GPL-2.0
+ VERSION = 6
+ PATCHLEVEL = 12
+-SUBLEVEL = 119
++SUBLEVEL = 120
+ EXTRAVERSION =
+ NAME = Baby Opossum Posse
+ 

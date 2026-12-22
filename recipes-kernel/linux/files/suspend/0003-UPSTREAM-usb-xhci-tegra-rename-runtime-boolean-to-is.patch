@@ -1,0 +1,68 @@
+From e8d3a89dacdc738ec1b36dcd2d872c60081f34a7 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Th=C3=83=C2=A9o=20Lebrun?= <theo.lebrun@bootlin.com>
+Date: Thu, 13 Nov 2025 18:57:44 +0530
+Subject: [PATCH 03/12] UPSTREAM: usb: xhci: tegra: rename `runtime` boolean to
+ `is_auto_runtime`
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+commit 7aad3a42fee569ad141798a958c22eb683c37b69 upstream.
+
+Unify naming convention: use `is_auto_runtime` in xhci-tegra, to be in
+phase with (future) drivers/usb/host/xhci.c.
+
+Link: https://lore.kernel.org/all/20250205-s2r-cdns-v7-0-13658a271c3c@bootlin.com/
+Signed-off-by: ThÃ©o Lebrun <theo.lebrun@bootlin.com>
+Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Abhash Kumar Jha <a-kumar2@ti.com>
+(cherry picked from commit 3034d1faabda86bd46368afca7bb93255c617ef0)
+Upstream-Status: Backport [ti-linux-6.12.y 3034d1faabda; mainline 7aad3a42fee5]
+---
+ drivers/usb/host/xhci-tegra.c | 10 +++++-----
+ 1 file changed, 5 insertions(+), 5 deletions(-)
+
+diff --git a/drivers/usb/host/xhci-tegra.c b/drivers/usb/host/xhci-tegra.c
+index 2eb1aa25be1d3..976871c7a4f9b 100644
+--- a/drivers/usb/host/xhci-tegra.c
++++ b/drivers/usb/host/xhci-tegra.c
+@@ -2170,11 +2170,11 @@ static void tegra_xhci_program_utmi_power_lp0_exit(struct tegra_xusb *tegra)
+ 	}
+ }
+ 
+-static int tegra_xusb_enter_elpg(struct tegra_xusb *tegra, bool runtime)
++static int tegra_xusb_enter_elpg(struct tegra_xusb *tegra, bool is_auto_resume)
+ {
+ 	struct xhci_hcd *xhci = hcd_to_xhci(tegra->hcd);
+ 	struct device *dev = tegra->dev;
+-	bool wakeup = runtime ? true : device_may_wakeup(dev);
++	bool wakeup = is_auto_resume ? true : device_may_wakeup(dev);
+ 	unsigned int i;
+ 	int err;
+ 	u32 usbcmd;
+@@ -2240,11 +2240,11 @@ static int tegra_xusb_enter_elpg(struct tegra_xusb *tegra, bool runtime)
+ 	return err;
+ }
+ 
+-static int tegra_xusb_exit_elpg(struct tegra_xusb *tegra, bool runtime)
++static int tegra_xusb_exit_elpg(struct tegra_xusb *tegra, bool is_auto_resume)
+ {
+ 	struct xhci_hcd *xhci = hcd_to_xhci(tegra->hcd);
+ 	struct device *dev = tegra->dev;
+-	bool wakeup = runtime ? true : device_may_wakeup(dev);
++	bool wakeup = is_auto_resume ? true : device_may_wakeup(dev);
+ 	unsigned int i;
+ 	u32 usbcmd;
+ 	int err;
+@@ -2295,7 +2295,7 @@ static int tegra_xusb_exit_elpg(struct tegra_xusb *tegra, bool runtime)
+ 	if (wakeup)
+ 		tegra_xhci_disable_phy_sleepwalk(tegra);
+ 
+-	err = xhci_resume(xhci, runtime ? PMSG_AUTO_RESUME : PMSG_RESUME);
++	err = xhci_resume(xhci, is_auto_resume ? PMSG_AUTO_RESUME : PMSG_RESUME);
+ 	if (err < 0) {
+ 		dev_err(tegra->dev, "failed to resume XHCI: %d\n", err);
+ 		goto disable_phy;
+-- 
+2.43.0
+

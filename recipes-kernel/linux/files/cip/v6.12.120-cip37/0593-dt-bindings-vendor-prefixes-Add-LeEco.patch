@@ -1,0 +1,31 @@
+From 6966ed8a3b3febac10eb1d54037915e14c63ee2b Mon Sep 17 00:00:00 2001
+From: Adam Skladowski <a39.skl@gmail.com>
+Date: Fri, 21 Aug 2026 14:27:00 +0200
+Subject: [PATCH 0593/2613] dt-bindings: vendor-prefixes: Add LeEco
+
+[ Upstream commit 1658af4d25bd3133d1b3403ccdda6214d40c0ebb ]
+
+Add vendor prefix for now dead ecosystem company LeEco
+
+Signed-off-by: Adam Skladowski <a39.skl@gmail.com>
+Acked-by: Krzysztof Kozlowski <krzysztof.kozlowski@oss.qualcomm.com>
+Link: https://patch.msgid.link/20260821-next-patches-v5-1-ec81cee63e09@gmail.com
+Signed-off-by: Bjorn Andersson <andersson@kernel.org>
+Signed-off-by: Sasha Levin <sashal@kernel.org>
+---
+ Documentation/devicetree/bindings/vendor-prefixes.yaml | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/Documentation/devicetree/bindings/vendor-prefixes.yaml b/Documentation/devicetree/bindings/vendor-prefixes.yaml
+index 85c589fc7e1f3..ea21f7459e264 100644
+--- a/Documentation/devicetree/bindings/vendor-prefixes.yaml
++++ b/Documentation/devicetree/bindings/vendor-prefixes.yaml
+@@ -822,6 +822,8 @@ patternProperties:
+     description: Shenzen LC Technology Co., Ltd.
+   "^leadtek,.*":
+     description: Shenzhen Leadtek Technology Co., Ltd.
++  "^leeco,.*":
++    description: Leshi Holding Beijing.
+   "^leez,.*":
+     description: Leez
+   "^lego,.*":

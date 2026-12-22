@@ -1,0 +1,18 @@
+From 89e4cf8b99eda81da3d61ad866b07bf83c03ffc4 Mon Sep 17 00:00:00 2001
+From: Nobuhiro Iwamatsu <nobuhiro.iwamatsu.x90@mail.toshiba>
+Date: Thu, 3 Dec 2026 20:32:16 +0900
+Subject: [PATCH 2613/2613] CIP: Bump version suffix to -cip37 after merge from
+ stable
+
+Signed-off-by: Nobuhiro Iwamatsu <nobuhiro.iwamatsu.x90@mail.toshiba>
+---
+ localversion-cip | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/localversion-cip b/localversion-cip
+index c09d115630952..cef31af38711c 100644
+--- a/localversion-cip
++++ b/localversion-cip
+@@ -1 +1 @@
+--cip36
++-cip37

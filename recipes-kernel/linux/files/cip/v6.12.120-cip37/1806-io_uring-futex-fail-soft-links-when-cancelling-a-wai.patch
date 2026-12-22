@@ -1,0 +1,32 @@
+From c3a1051527387a9a6130ae753277bf38a76b3f29 Mon Sep 17 00:00:00 2001
+From: Yang Xiuwei <yangxiuwei@kylinos.cn>
+Date: Sat, 21 Nov 2026 21:31:16 +0000
+Subject: [PATCH 1806/2613] io_uring/futex: fail soft links when cancelling a
+ wait
+
+Commit 9a7cbe50dd95594d6fb3c57b8454ace58d8d8d0a upstream.
+
+__io_futex_cancel() completes the request with -ECANCELED but does
+not call req_set_fail(). IOSQE_IO_LINK dependents then still run.
+
+Fixes: 194bb58c6090 ("io_uring: add support for futex wake and wait")
+Signed-off-by: Yang Xiuwei <yangxiuwei@kylinos.cn>
+Link: https://patch.msgid.link/20261114072246.741950-2-yangxiuwei@kylinos.cn
+Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Sasha Levin <sashal@kernel.org>
+---
+ io_uring/futex.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/io_uring/futex.c b/io_uring/futex.c
+index 990568baf393a..59b679e1e26f2 100644
+--- a/io_uring/futex.c
++++ b/io_uring/futex.c
+@@ -108,6 +108,7 @@ static bool __io_futex_cancel(struct io_ring_ctx *ctx, struct io_kiocb *req)
+ 	}
+ 
+ 	hlist_del_init(&req->hash_node);
++	req_set_fail(req);
+ 	io_req_set_res(req, -ECANCELED, 0);
+ 	io_req_task_work_add(req);
+ 	return true;

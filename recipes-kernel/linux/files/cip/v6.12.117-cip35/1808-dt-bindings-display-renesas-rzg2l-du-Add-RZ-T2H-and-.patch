@@ -1,0 +1,88 @@
+From 838561d576094941bf74022ba079e7778b1f89c0 Mon Sep 17 00:00:00 2001
+From: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Date: Mon, 9 Nov 2026 12:14:29 +0000
+Subject: [PATCH 1808/1852] dt-bindings: display: renesas,rzg2l-du: Add RZ/T2H
+ and RZ/N2H support
+
+commit 4608f1ce7a4cc53973bfc6a7fc7999e53fbb0309 upstream.
+
+Document the Display Unit (DU) support for the RZ/T2H and RZ/N2H SoCs.
+
+The DU block on RZ/T2H is functionally equivalent to the RZ/G2UL DU and
+supports the DPI interface, but includes SoC-specific register differences
+and has no reset control. Add a dedicated compatible string to represent
+this variant and update the allOf constraints accordingly.
+
+As the DU implementation on RZ/N2H matches RZ/T2H, describe it using an
+RZ/N2H specific compatible string with the RZ/T2H compatible as fallback.
+
+Signed-off-by: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Reviewed-by: Rob Herring (Arm) <robh@kernel.org>
+Link: https://patch.msgid.link/20260519160825.4082566-3-prabhakar.mahadev-lad.rj@bp.renesas.com
+Signed-off-by: Biju Das <biju.das.jz@bp.renesas.com>
+Signed-off-by: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Signed-off-by: Nobuhiro Iwamatsu <nobuhiro.iwamatsu.x90@mail.toshiba>
+Reviewed-by: Pavel Machek <pavel@nabladev.com>
+---
+ .../bindings/display/renesas,rzg2l-du.yaml    | 20 +++++++++++++++++--
+ 1 file changed, 18 insertions(+), 2 deletions(-)
+
+diff --git a/Documentation/devicetree/bindings/display/renesas,rzg2l-du.yaml b/Documentation/devicetree/bindings/display/renesas,rzg2l-du.yaml
+index 5add3b832eab0..7c84a9ecc7a70 100644
+--- a/Documentation/devicetree/bindings/display/renesas,rzg2l-du.yaml
++++ b/Documentation/devicetree/bindings/display/renesas,rzg2l-du.yaml
+@@ -21,6 +21,7 @@ properties:
+           - renesas,r9a07g043u-du # RZ/G2UL
+           - renesas,r9a07g044-du # RZ/G2{L,LC}
+           - renesas,r9a09g057-du # RZ/V2H(P)
++          - renesas,r9a09g077-du # RZ/T2H
+       - items:
+           - enum:
+               - renesas,r9a07g054-du    # RZ/V2L
+@@ -28,6 +29,9 @@ properties:
+       - items:
+           - const: renesas,r9a09g056-du # RZ/V2N
+           - const: renesas,r9a09g057-du # RZ/V2H(P) fallback
++      - items:
++          - const: renesas,r9a09g087-du # RZ/N2H
++          - const: renesas,r9a09g077-du # RZ/T2H fallback
+ 
+   reg:
+     maxItems: 1
+@@ -83,7 +87,6 @@ required:
+   - interrupts
+   - clocks
+   - clock-names
+-  - resets
+   - power-domains
+   - ports
+   - renesas,vsps
+@@ -95,7 +98,9 @@ allOf:
+       properties:
+         compatible:
+           contains:
+-            const: renesas,r9a07g043u-du
++            enum:
++              - renesas,r9a07g043u-du
++              - renesas,r9a09g077-du
+     then:
+       properties:
+         ports:
+@@ -138,6 +143,17 @@ allOf:
+ 
+           required:
+             - port@0
++  - if:
++      properties:
++        compatible:
++          contains:
++            const: renesas,r9a09g077-du
++    then:
++      properties:
++        resets: false
++    else:
++      required:
++        - resets
+ 
+ examples:
+   # RZ/G2L DU

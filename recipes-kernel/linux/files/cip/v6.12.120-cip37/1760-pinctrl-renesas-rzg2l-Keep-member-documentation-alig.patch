@@ -1,0 +1,45 @@
+From d1a7a1640d5b67ecaea33cc4dd1a27f5fed40b02 Mon Sep 17 00:00:00 2001
+From: Claudiu Beznea <claudiu.beznea.uj@bp.renesas.com>
+Date: Tue, 17 Nov 2026 13:50:26 +0200
+Subject: [PATCH 1760/2613] pinctrl: renesas: rzg2l: Keep member documentation
+ aligned
+
+commit b3ea1cac08b25aad9e0a360c694198b37e35706a upstream.
+
+Keep the documentation for struct rzg2l_pinctrl_reg_cache members aligned
+with the struct member order.
+
+Reviewed-by: Geert Uytterhoeven <geert+renesas@glider.be>
+Signed-off-by: Claudiu Beznea <claudiu.beznea.uj@bp.renesas.com>
+Link: https://patch.msgid.link/20260528080439.615958-4-claudiu.beznea@kernel.org
+Signed-off-by: Geert Uytterhoeven <geert+renesas@glider.be>
+Signed-off-by: Claudiu Beznea <claudiu.beznea.uj@bp.renesas.com>
+Reviewed-by: Nobuhiro Iwamatsu <nobuhiro.iwamatsu.x90@mail.toshiba>
+Signed-off-by: Pavel Machek <pavel@nabladev.com>
+---
+ drivers/pinctrl/renesas/pinctrl-rzg2l.c | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/pinctrl/renesas/pinctrl-rzg2l.c b/drivers/pinctrl/renesas/pinctrl-rzg2l.c
+index 6fdffa2cf3ae8..b15a39619f6a8 100644
+--- a/drivers/pinctrl/renesas/pinctrl-rzg2l.c
++++ b/drivers/pinctrl/renesas/pinctrl-rzg2l.c
+@@ -363,16 +363,16 @@ struct rzg2l_pinctrl_pin_settings {
+  * @pmc: PMC registers cache
+  * @pfc: PFC registers cache
+  * @iolh: IOLH registers cache
+- * @pupd: PUPD registers cache
+  * @ien: IEN registers cache
++ * @pupd: PUPD registers cache
+  * @smt: SMT registers cache
+  * @sr: SR registers cache
+  * @nod: NOD registers cache
+  * @clone: Clone register cache
+  * @sd_ch: SD_CH registers cache
+  * @eth_poc: ET_POC registers cache
+- * @other_poc: OTHER_POC register cache
+  * @oen: Output Enable register cache
++ * @other_poc: OTHER_POC register cache
+  * @qspi: QSPI registers cache
+  */
+ struct rzg2l_pinctrl_reg_cache {

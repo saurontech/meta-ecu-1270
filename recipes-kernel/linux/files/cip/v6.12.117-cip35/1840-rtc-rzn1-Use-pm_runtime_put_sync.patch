@@ -1,0 +1,47 @@
+From 645aeb58bf4f9a44687d18c6121499b7dbbf5aa5 Mon Sep 17 00:00:00 2001
+From: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Date: Wed, 11 Nov 2026 09:18:49 +0000
+Subject: [PATCH 1840/1852] rtc: rzn1: Use pm_runtime_put_sync()
+
+commit ea0ef2e7f83be647be114d8cfaf701a5146eaa90 upstream.
+
+pm_runtime_put() may trigger the idle check after pm_runtime_disable()
+is run as part of devm_pm_runtime_enable()'s cleanup action, leaving
+runtime PM active.
+
+Use pm_runtime_put_sync() to ensure the idle check runs synchronously.
+
+Signed-off-by: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Reviewed-by: Wolfram Sang <wsa+renesas@sang-engineering.com>
+Tested-by: Wolfram Sang <wsa+renesas@sang-engineering.com>
+Link: https://patch.msgid.link/20260821211032.13554-10-prabhakar.mahadev-lad.rj@bp.renesas.com
+Signed-off-by: Alexandre Belloni <alexandre.belloni@bootlin.com>
+Signed-off-by: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Signed-off-by: Nobuhiro Iwamatsu <nobuhiro.iwamatsu.x90@mail.toshiba>
+Reviewed-by: Pavel Machek <pavel@nabladev.com>
+---
+ drivers/rtc/rtc-rzn1.c | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/rtc/rtc-rzn1.c b/drivers/rtc/rtc-rzn1.c
+index 0407b48af8665..7c582f9264923 100644
+--- a/drivers/rtc/rtc-rzn1.c
++++ b/drivers/rtc/rtc-rzn1.c
+@@ -493,7 +493,7 @@ static int rzn1_rtc_probe(struct platform_device *pdev)
+ 	return 0;
+ 
+ dis_runtime_pm:
+-	pm_runtime_put(&pdev->dev);
++	pm_runtime_put_sync(&pdev->dev);
+ 
+ 	return ret;
+ }
+@@ -505,7 +505,7 @@ static void rzn1_rtc_remove(struct platform_device *pdev)
+ 	/* Disable all interrupts */
+ 	writel(0, rtc->base + RZN1_RTC_CTL1);
+ 
+-	pm_runtime_put(&pdev->dev);
++	pm_runtime_put_sync(&pdev->dev);
+ }
+ 
+ static const struct of_device_id rzn1_rtc_of_match[] = {

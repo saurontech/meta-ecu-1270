@@ -1,0 +1,18 @@
+From a7db02f4a542344fbaef08cc445aefbb348912ef Mon Sep 17 00:00:00 2001
+From: Nobuhiro Iwamatsu <nobuhiro.iwamatsu.x90@mail.toshiba>
+Date: Tue, 17 Nov 2026 07:09:18 +0900
+Subject: [PATCH 1852/1852] CIP: Bump version suffix to -cip35 after merge from
+ stable
+
+Signed-off-by: Nobuhiro Iwamatsu <nobuhiro.iwamatsu.x90@mail.toshiba>
+---
+ localversion-cip | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/localversion-cip b/localversion-cip
+index 05d82df78e37d..33b82ff726e76 100644
+--- a/localversion-cip
++++ b/localversion-cip
+@@ -1 +1 @@
+--cip34
++-cip35

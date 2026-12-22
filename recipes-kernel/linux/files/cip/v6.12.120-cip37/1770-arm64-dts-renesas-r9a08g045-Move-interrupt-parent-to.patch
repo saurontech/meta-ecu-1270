@@ -1,0 +1,60 @@
+From 01db9c2b6fbb137f74f6545809ea8d2956a83221 Mon Sep 17 00:00:00 2001
+From: Kuninori Morimoto <kuninori.morimoto.gx@renesas.com>
+Date: Tue, 17 Nov 2026 13:50:36 +0200
+Subject: [PATCH 1770/2613] arm64: dts: renesas: r9a08g045: Move
+ interrupt-parent to root node
+
+commit 1342f314c4cf3d4e68dca6771f63f79901ee4690 upstream.
+
+Move the "interrupt-parent = <&gic>" property from the soc node to the
+root node, and simplify "interrupts-extended = <&gic ...>" to
+"interrupts = <...>".
+
+Signed-off-by: Kuninori Morimoto <kuninori.morimoto.gx@renesas.com>
+Reviewed-by: Geert Uytterhoeven <geert+renesas@glider.be>
+Link: https://patch.msgid.link/87jz1o8o8o.wl-kuninori.morimoto.gx@renesas.com
+Signed-off-by: Geert Uytterhoeven <geert+renesas@glider.be>
+Signed-off-by: Claudiu Beznea <claudiu.beznea.uj@bp.renesas.com>
+Reviewed-by: Nobuhiro Iwamatsu <nobuhiro.iwamatsu.x90@mail.toshiba>
+Signed-off-by: Pavel Machek <pavel@nabladev.com>
+---
+ arch/arm64/boot/dts/renesas/r9a08g045.dtsi | 12 ++++++------
+ 1 file changed, 6 insertions(+), 6 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/renesas/r9a08g045.dtsi b/arch/arm64/boot/dts/renesas/r9a08g045.dtsi
+index e2bf25266dcec..3a69bb246babd 100644
+--- a/arch/arm64/boot/dts/renesas/r9a08g045.dtsi
++++ b/arch/arm64/boot/dts/renesas/r9a08g045.dtsi
+@@ -13,6 +13,7 @@ / {
+ 	compatible = "renesas,r9a08g045";
+ 	#address-cells = <2>;
+ 	#size-cells = <2>;
++	interrupt-parent = <&gic>;
+ 
+ 	audio_clk1: audio1-clk {
+ 		compatible = "fixed-clock";
+@@ -92,7 +93,6 @@ psci {
+ 
+ 	soc: soc {
+ 		compatible = "simple-bus";
+-		interrupt-parent = <&gic>;
+ 		#address-cells = <2>;
+ 		#size-cells = <2>;
+ 		ranges;
+@@ -938,11 +938,11 @@ wdt0: watchdog@12800800 {
+ 
+ 	timer {
+ 		compatible = "arm,armv8-timer";
+-		interrupts-extended = <&gic GIC_PPI 13 IRQ_TYPE_LEVEL_LOW>,
+-				      <&gic GIC_PPI 14 IRQ_TYPE_LEVEL_LOW>,
+-				      <&gic GIC_PPI 11 IRQ_TYPE_LEVEL_LOW>,
+-				      <&gic GIC_PPI 10 IRQ_TYPE_LEVEL_LOW>,
+-				      <&gic GIC_PPI 12 IRQ_TYPE_LEVEL_LOW>;
++		interrupts = <GIC_PPI 13 IRQ_TYPE_LEVEL_LOW>,
++			     <GIC_PPI 14 IRQ_TYPE_LEVEL_LOW>,
++			     <GIC_PPI 11 IRQ_TYPE_LEVEL_LOW>,
++			     <GIC_PPI 10 IRQ_TYPE_LEVEL_LOW>,
++			     <GIC_PPI 12 IRQ_TYPE_LEVEL_LOW>;
+ 		interrupt-names = "sec-phys", "phys", "virt", "hyp-phys",
+ 				  "hyp-virt";
+ 	};

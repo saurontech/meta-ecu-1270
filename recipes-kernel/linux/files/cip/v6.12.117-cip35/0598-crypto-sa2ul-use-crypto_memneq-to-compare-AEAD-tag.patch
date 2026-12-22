@@ -1,0 +1,45 @@
+From 1f6c2905cec18ca24a0827ae1ccdb5926138f2d4 Mon Sep 17 00:00:00 2001
+From: "David C.C.M. Gall" <david.ccm.gall@googlemail.com>
+Date: Fri, 7 Aug 2026 17:44:16 +0200
+Subject: [PATCH] crypto: sa2ul - use crypto_memneq() to compare AEAD tag
+
+[ Upstream commit 7064af16d2b418d61571dba9bb0116a547ade124 ]
+
+Use crypto_memneq() for a constant-time comparison.
+
+sa_aead_dma_in_callback() compares the computed authentication tag
+against the received tag with memcmp(), which short-circuits on the
+first differing byte. An attacker who can submit decrypt requests and
+observe completion latency could recover the expected tag byte by byte.
+
+Valid tag forgery for AEAD breaks the INT-CTXT guarantee.
+
+Assisted-by: gregkh_clanker_t1000
+Signed-off-by: David C.C.M. Gall <david.ccm.gall@googlemail.com>
+Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
+Signed-off-by: Sasha Levin <sashal@kernel.org>
+---
+ drivers/crypto/sa2ul.c | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/crypto/sa2ul.c b/drivers/crypto/sa2ul.c
+index d67344ea23ecf..4bd39b6ea8d2b 100644
+--- a/drivers/crypto/sa2ul.c
++++ b/drivers/crypto/sa2ul.c
+@@ -24,6 +24,7 @@
+ 
+ #include <crypto/aes.h>
+ #include <crypto/authenc.h>
++#include <crypto/utils.h>
+ #include <crypto/des.h>
+ #include <crypto/hmac.h>
+ #include <crypto/internal/aead.h>
+@@ -2063,7 +2064,7 @@ static void sa_aead_dma_in_callback(void *data)
+ 		scatterwalk_map_and_copy(auth_tag, req->src, start, authsize,
+ 					 0);
+ 
+-		err = memcmp(&mdptr[4], auth_tag, authsize) ? -EBADMSG : 0;
++		err = crypto_memneq(&mdptr[4], auth_tag, authsize) ? -EBADMSG : 0;
+ 	}
+ 
+ 	sa_free_sa_rx_data(rxd);
