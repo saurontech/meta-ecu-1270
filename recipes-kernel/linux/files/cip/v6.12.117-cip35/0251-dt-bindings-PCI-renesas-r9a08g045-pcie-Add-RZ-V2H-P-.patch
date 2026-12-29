@@ -1,0 +1,115 @@
+From d50dd9b9fbe46bbdbff5067d68e8a15ddb0c1930 Mon Sep 17 00:00:00 2001
+From: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Date: Mon, 2 Nov 2026 13:02:06 +0000
+Subject: [PATCH 0251/1852] dt-bindings: PCI: renesas,r9a08g045-pcie: Add
+ RZ/V2H(P) support
+
+commit a61588a75d923c5935180e746bfe5f32d7467c5f upstream.
+
+Add support for the PCIe controller found on the Renesas RZ/V2H(P) SoC.
+
+The RZ/V2H(P) controller is similar to the RZ/G3E variant but includes
+additional registers and configuration bits for PCIe lane control. It
+supports multilink operation configured as either a single x4 link
+or two independent x2 link controllers.
+
+Unlike earlier SoCs supported by this driver which only feature a single
+PCIe controller, the RZ/V2H(P) SoC implements two controllers. Both
+instances rely on the system controller (SYSC) for configuration, but
+the required registers reside at different offsets for each controller.
+
+To correctly identify the controller instance and map the corresponding
+system controller registers, update the "renesas,sysc" property to a
+phandle-array. For the RZ/V2H(P) SoC, require an accompanying cell to
+specify the controller instance index (0 or 1). For all earlier SoCs,
+strictly restrict the property to a single phandle with zero argument
+cells.
+
+Additionally, make the "num-lanes" property mandatory for this SoC and
+restrict its values according to the hardware capabilities.
+
+Signed-off-by: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Signed-off-by: Manivannan Sadhasivam <mani@kernel.org>
+Reviewed-by: Rob Herring (Arm) <robh@kernel.org>
+Reviewed-by: Claudiu Beznea <claudiu.beznea.uj@bp.renesas.com>
+Link: https://patch.msgid.link/20260629220932.861445-2-prabhakar.mahadev-lad.rj@bp.renesas.com
+Signed-off-by: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Signed-off-by: Nobuhiro Iwamatsu <nobuhiro.iwamatsu.x90@mail.toshiba>
+Reviewed-by: Pavel Machek <pavel@nabladev.com>
+---
+ .../bindings/pci/renesas,r9a08g045-pcie.yaml  | 34 +++++++++++++++++--
+ 1 file changed, 31 insertions(+), 3 deletions(-)
+
+diff --git a/Documentation/devicetree/bindings/pci/renesas,r9a08g045-pcie.yaml b/Documentation/devicetree/bindings/pci/renesas,r9a08g045-pcie.yaml
+index 90086909e9210..09d78bd1a5770 100644
+--- a/Documentation/devicetree/bindings/pci/renesas,r9a08g045-pcie.yaml
++++ b/Documentation/devicetree/bindings/pci/renesas,r9a08g045-pcie.yaml
+@@ -14,7 +14,7 @@ description: |
+   with PCIe Base Specification 4.0 and supports different link speeds
+   depending on the SoC variant:
+     - Gen2 (5 GT/s): RZ/G3S
+-    - Gen3 (8 GT/s): RZ/G3E, RZ/V2N
++    - Gen3 (8 GT/s): RZ/G3E, RZ/V2H(P), RZ/V2N
+ 
+ properties:
+   compatible:
+@@ -22,6 +22,7 @@ properties:
+       - enum:
+           - renesas,r9a08g045-pcie # RZ/G3S
+           - renesas,r9a09g047-pcie # RZ/G3E
++          - renesas,r9a09g057-pcie # RZ/V2H(P)
+       - items:
+           - const: renesas,r9a09g056-pcie # RZ/V2N
+           - const: renesas,r9a09g047-pcie
+@@ -139,7 +140,13 @@ properties:
+       - clkl1pm clock request state
+       - power off information in L2 state
+       - errors (fatal, non-fatal, correctable)
+-    $ref: /schemas/types.yaml#/definitions/phandle
++    $ref: /schemas/types.yaml#/definitions/phandle-array
++    items:
++      - items:
++          - description: Phandle to system controller
++          - description: PCIe controller index
++            enum: [0, 1]
++        minItems: 1
+ 
+ patternProperties:
+   "^pcie@0,[0-0]$":
+@@ -220,7 +227,9 @@ allOf:
+       properties:
+         compatible:
+           contains:
+-            const: renesas,r9a09g047-pcie
++            enum:
++              - renesas,r9a09g047-pcie
++              - renesas,r9a09g057-pcie
+     then:
+       properties:
+         interrupts:
+@@ -235,6 +244,25 @@ allOf:
+           maxItems: 1
+         reset-names:
+           maxItems: 1
++  - if:
++      properties:
++        compatible:
++          contains:
++            const: renesas,r9a09g057-pcie
++    then:
++      properties:
++        num-lanes:
++          enum: [2, 4]
++        renesas,sysc:
++          items:
++            - minItems: 2
++      required:
++        - num-lanes
++    else:
++      properties:
++        renesas,sysc:
++          items:
++            - maxItems: 1
+ 
+ unevaluatedProperties: false
+ 

@@ -1,0 +1,37 @@
+From e95095a36d0ac668cb9d6f6a3f4ad24934c7917b Mon Sep 17 00:00:00 2001
+From: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Date: Mon, 9 Nov 2026 12:14:33 +0000
+Subject: [PATCH 1812/1852] media: renesas: vsp1: Make reset control optional
+ to support platforms without a reset line
+
+commit 284a6530a4e9dd19edaaafdd0398945fc54b0601 upstream.
+
+Switch the VSP1 driver to use devm_reset_control_get_optional_shared()
+when requesting its reset control. Some newer Renesas SoCs integrating
+VSP1 such as RZ/T2H do not provide a reset line for the VSP IP block.
+
+Signed-off-by: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Reviewed-by: Laurent Pinchart <laurent.pinchart+renesas@ideasonboard.com>
+Link: https://patch.msgid.link/20260430100929.1088281-4-prabhakar.mahadev-lad.rj@bp.renesas.com
+Signed-off-by: Laurent Pinchart <laurent.pinchart+renesas@ideasonboard.com>
+Signed-off-by: Hans Verkuil <hverkuil+cisco@kernel.org>
+Signed-off-by: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Signed-off-by: Nobuhiro Iwamatsu <nobuhiro.iwamatsu.x90@mail.toshiba>
+Reviewed-by: Pavel Machek <pavel@nabladev.com>
+---
+ drivers/media/platform/renesas/vsp1/vsp1_drv.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/media/platform/renesas/vsp1/vsp1_drv.c b/drivers/media/platform/renesas/vsp1/vsp1_drv.c
+index 1aac44d687316..629939f70167f 100644
+--- a/drivers/media/platform/renesas/vsp1/vsp1_drv.c
++++ b/drivers/media/platform/renesas/vsp1/vsp1_drv.c
+@@ -909,7 +909,7 @@ static int vsp1_probe(struct platform_device *pdev)
+ 	if (irq < 0)
+ 		return irq;
+ 
+-	vsp1->rstc = devm_reset_control_get_shared(&pdev->dev, NULL);
++	vsp1->rstc = devm_reset_control_get_optional_shared(&pdev->dev, NULL);
+ 	if (IS_ERR(vsp1->rstc))
+ 		return dev_err_probe(&pdev->dev, PTR_ERR(vsp1->rstc),
+ 				     "failed to get reset control\n");

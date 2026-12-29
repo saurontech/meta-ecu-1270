@@ -1,0 +1,37 @@
+From 39e5768669acf9a5eedd03c77baeef652d8d3c05 Mon Sep 17 00:00:00 2001
+From: Yun Zhou <yun.zhou@windriver.com>
+Date: Tue, 23 Jun 2026 14:19:03 +0800
+Subject: [PATCH 0439/1852] ext4: set EXT4_STATE_NO_EXPAND in ext4_evict_inode
+
+[ Upstream commit 2c0e4fb511f97467dafc91b6afb3414100289081 ]
+
+An inode being evicted will never need its extra isize expanded.  Set
+EXT4_STATE_NO_EXPAND before ext4_mark_inode_dirty() in ext4_evict_inode()
+to make this explicit and prevent any unnecessary work in
+ext4_try_to_expand_extra_isize().
+
+This also provides defense-in-depth for the s_writepages_rwsem deadlock
+during mount-time orphan cleanup, ensuring the expand path is blocked
+for inodes under eviction regardless of how they are reached.
+
+Signed-off-by: Yun Zhou <yun.zhou@windriver.com>
+Reviewed-by: Jan Kara <jack@suse.cz>
+Link: https://patch.msgid.link/20260623061903.2148767-2-yun.zhou@windriver.com
+Signed-off-by: Theodore Ts'o <tytso@mit.edu>
+Signed-off-by: Sasha Levin <sashal@kernel.org>
+---
+ fs/ext4/inode.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/fs/ext4/inode.c b/fs/ext4/inode.c
+index 822d81d51f237..1701dadf5fc65 100644
+--- a/fs/ext4/inode.c
++++ b/fs/ext4/inode.c
+@@ -256,6 +256,7 @@ void ext4_evict_inode(struct inode *inode)
+ 	if (ext4_inode_is_fast_symlink(inode))
+ 		memset(EXT4_I(inode)->i_data, 0, sizeof(EXT4_I(inode)->i_data));
+ 	inode->i_size = 0;
++	ext4_set_inode_state(inode, EXT4_STATE_NO_EXPAND);
+ 	err = ext4_mark_inode_dirty(handle, inode);
+ 	if (err) {
+ 		ext4_warning(inode->i_sb,

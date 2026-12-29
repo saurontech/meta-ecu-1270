@@ -1,0 +1,39 @@
+From b108bf204bb7e606c8f8c181fe6c01f3f4eee627 Mon Sep 17 00:00:00 2001
+From: Wolfram Sang <wsa+renesas@sang-engineering.com>
+Date: Wed, 11 Nov 2026 09:18:43 +0000
+Subject: [PATCH 1834/1852] rtc: rzn1: clear interrupts on remove
+
+commit 0bddd060a6a3a10e6ebd386cc4d9a897e8a60861 upstream.
+
+It is good practice to clear running interrupts before removing the
+driver. This is not really a bugfix because on current systems RuntimePM
+will disable the module clock, so interrupts won't be initiated. The
+dependency on that behaviour is subtle, though. Better be self-contained
+and clean up when removing.
+
+Signed-off-by: Wolfram Sang <wsa+renesas@sang-engineering.com>
+Link: https://lore.kernel.org/r/20250312100105.36767-2-wsa+renesas@sang-engineering.com
+Signed-off-by: Alexandre Belloni <alexandre.belloni@bootlin.com>
+Signed-off-by: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Signed-off-by: Nobuhiro Iwamatsu <nobuhiro.iwamatsu.x90@mail.toshiba>
+Reviewed-by: Pavel Machek <pavel@nabladev.com>
+---
+ drivers/rtc/rtc-rzn1.c | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/drivers/rtc/rtc-rzn1.c b/drivers/rtc/rtc-rzn1.c
+index 0fe6137a9f7d4..8aa42e433a04e 100644
+--- a/drivers/rtc/rtc-rzn1.c
++++ b/drivers/rtc/rtc-rzn1.c
+@@ -452,6 +452,11 @@ static int rzn1_rtc_probe(struct platform_device *pdev)
+ 
+ static void rzn1_rtc_remove(struct platform_device *pdev)
+ {
++	struct rzn1_rtc *rtc = platform_get_drvdata(pdev);
++
++	/* Disable all interrupts */
++	writel(0, rtc->base + RZN1_RTC_CTL1);
++
+ 	pm_runtime_put(&pdev->dev);
+ }
+ 

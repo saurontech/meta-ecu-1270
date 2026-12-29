@@ -1,0 +1,49 @@
+From c57fecddcd6f35b76811359a75e92d84a987c14a Mon Sep 17 00:00:00 2001
+From: "suricata.lu" <suricata.lu@gmail.com>
+Date: Sat, 19 Dec 2026 22:02:52 +0800
+Subject: [PATCH 02/12] firmware: ti_sci: query the wake reason only with low
+ power mode support
+
+ti_sci_resume_noirq() sends TISCI_MSG_LPM_WAKE_REASON on every system
+resume. The J722S DM firmware 11.1.9 used on ECU-1270 reports fw_caps
+0x101 (generic firmware, no low power mode) and does not answer this
+message. After the unanswered request every later TI-SCI request times
+out, so the board does not come back from s2idle.
+
+Skip the query when the firmware reports neither MSG_MASK_CAPS_LPM nor
+MSG_FLAG_CAPS_LPM_DM_MANAGED. The wake reason is only informational, so
+nothing else changes.
+
+Upstream-Status: Pending
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ drivers/firmware/ti_sci.c | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)
+
+diff --git a/drivers/firmware/ti_sci.c b/drivers/firmware/ti_sci.c
+index 8abee52452c16..122f25a0fc0b7 100644
+--- a/drivers/firmware/ti_sci.c
++++ b/drivers/firmware/ti_sci.c
+@@ -3807,6 +3807,18 @@ static int __maybe_unused ti_sci_resume_noirq(struct device *dev)
+ 			return ret;
+ 	}
+ 
++	/*
++	 * A firmware without low power mode support (for example the J722S DM
++	 * firmware 11.1.9, fw_caps 0x101) does not answer
++	 * TISCI_MSG_LPM_WAKE_REASON, and every TI-SCI request after the
++	 * unanswered one times out. Only ask for the wake reason when the
++	 * firmware reports a low power mode.
++	 */
++	if (!(info->fw_caps & (MSG_MASK_CAPS_LPM | MSG_FLAG_CAPS_LPM_DM_MANAGED))) {
++		dev_dbg(dev, "no low power mode in fw_caps, wake reason not queried\n");
++		return 0;
++	}
++
+ 	ret = ti_sci_msg_cmd_lpm_wake_reason(&info->handle, &source, &time, &pin, &mode);
+ 	/* Do not fail to resume on error as the wake reason is not critical */
+ 	if (!ret)
+-- 
+2.43.0
+

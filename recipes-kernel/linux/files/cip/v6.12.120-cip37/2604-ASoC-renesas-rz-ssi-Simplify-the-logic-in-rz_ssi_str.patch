@@ -1,0 +1,43 @@
+From 2565e40339028bf5623f514be7506924d76832c6 Mon Sep 17 00:00:00 2001
+From: Claudiu Beznea <claudiu.beznea.uj@bp.renesas.com>
+Date: Thu, 26 Nov 2026 17:01:12 +0100
+Subject: [PATCH 2604/2613] ASoC: renesas: rz-ssi: Simplify the logic in
+ rz_ssi_stream_is_play()
+
+commit 53dfb2ad6fcff111f58aa506afbbf6fd82f32cb1 upstream.
+
+The code in rz_ssi_stream_is_play() checks whether substream->stream is
+different from SNDRV_PCM_STREAM_PLAYBACK and returns the capture
+struct rz_ssi_stream in that case. The logic is easier to follow if
+substream->stream is compared directly against SNDRV_PCM_STREAM_CAPTURE
+and return the capture struct rz_ssi_stream.
+
+Use the conditional operator to simplify the code.
+
+Signed-off-by: Claudiu Beznea <claudiu.beznea.uj@bp.renesas.com>
+Link: https://patch.msgid.link/20260119195252.3362486-2-claudiu.beznea.uj@bp.renesas.com
+Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Tommaso Merciai <tommaso.merciai.xr@bp.renesas.com>
+Signed-off-by: Pavel Machek <pavel@nabladev.com>
+---
+ sound/soc/sh/rz-ssi.c | 7 +------
+ 1 file changed, 1 insertion(+), 6 deletions(-)
+
+diff --git a/sound/soc/sh/rz-ssi.c b/sound/soc/sh/rz-ssi.c
+index 808dd6dcbe124..30bcc98bcf2e1 100644
+--- a/sound/soc/sh/rz-ssi.c
++++ b/sound/soc/sh/rz-ssi.c
+@@ -180,12 +180,7 @@ static inline bool rz_ssi_stream_is_play(struct snd_pcm_substream *substream)
+ static inline struct rz_ssi_stream *
+ rz_ssi_stream_get(struct rz_ssi_priv *ssi, struct snd_pcm_substream *substream)
+ {
+-	struct rz_ssi_stream *stream = &ssi->playback;
+-
+-	if (substream->stream != SNDRV_PCM_STREAM_PLAYBACK)
+-		stream = &ssi->capture;
+-
+-	return stream;
++	return (ssi->playback.substream == substream) ? &ssi->playback : &ssi->capture;
+ }
+ 
+ static inline bool rz_ssi_is_dma_enabled(struct rz_ssi_priv *ssi)

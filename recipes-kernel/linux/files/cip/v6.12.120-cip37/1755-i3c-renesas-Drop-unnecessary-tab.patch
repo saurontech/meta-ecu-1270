@@ -1,0 +1,34 @@
+From e9e93c4b9e43e2eee439debfd1a7d197a2cc9317 Mon Sep 17 00:00:00 2001
+From: Claudiu Beznea <claudiu.beznea.uj@bp.renesas.com>
+Date: Tue, 17 Nov 2026 13:50:21 +0200
+Subject: [PATCH 1755/2613] i3c: renesas: Drop unnecessary tab
+
+commit 46fa00a6c42251870551802b724027a10119d788 upstream.
+
+Remove an unnecessary tab to make the code cleaner.
+
+Reviewed-by: Frank Li <Frank.Li@nxp.com>
+Signed-off-by: Claudiu Beznea <claudiu.beznea.uj@bp.renesas.com>
+Tested-by: Tommaso Merciai <tommaso.merciai.xr@bp.renesas.com>
+Link: https://patch.msgid.link/20260713130545.568657-17-claudiu.beznea+renesas@tuxon.dev
+Signed-off-by: Alexandre Belloni <alexandre.belloni@bootlin.com>
+Signed-off-by: Claudiu Beznea <claudiu.beznea.uj@bp.renesas.com>
+Reviewed-by: Nobuhiro Iwamatsu <nobuhiro.iwamatsu.x90@mail.toshiba>
+Signed-off-by: Pavel Machek <pavel@nabladev.com>
+---
+ drivers/i3c/master/renesas-i3c.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/i3c/master/renesas-i3c.c b/drivers/i3c/master/renesas-i3c.c
+index 4a7b54ae4808c..15f6dfadd91f9 100644
+--- a/drivers/i3c/master/renesas-i3c.c
++++ b/drivers/i3c/master/renesas-i3c.c
+@@ -109,7 +109,7 @@
+ #define  NCMDQP_DATA_LENGTH(x)	FIELD_PREP(GENMASK(31, 16), x)
+ 
+ #define NRSPQP			0x154 /* Normal Respone Queue */
+-#define  NRSPQP_NO_ERROR			0
++#define  NRSPQP_NO_ERROR		0
+ #define  NRSPQP_ERROR_CRC		1
+ #define  NRSPQP_ERROR_PARITY		2
+ #define  NRSPQP_ERROR_FRAME		3

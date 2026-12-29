@@ -1,0 +1,34 @@
+From 03bae623ec326c2738198739625832aab0eb120a Mon Sep 17 00:00:00 2001
+From: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Date: Fri, 30 Oct 2026 13:05:25 +0100
+Subject: [PATCH 0246/1852] Linux 6.12.115
+
+Link: https://lore.kernel.org/r/20261028165947.349197979@linuxfoundation.org
+Tested-by: Dominique Martinet <dominique.martinet@atmark-techno.com>
+Tested-by: Salvatore Bonaccorso <carnil@debian.org>
+Tested-by: Pavel Machek (CIP) <pavel@nabladev.com>
+Tested-by: Miguel Ojeda <ojeda@kernel.org>
+Tested-by: Ron Economos <re@w6rz.net>
+Tested-by: SJ Park <sj@kernel.org>
+Tested-by: Shuah Khan <skhan@linuxfoundation.org>
+Tested-by: Sean Lyon <sean@seanlyon.dev>
+Tested-by: Richard Narron <richard@aaazen.com>
+Tested-by: Barry K. Nathan <barryn@pobox.com>
+Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+---
+ Makefile | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/Makefile b/Makefile
+index fe02bbac2151c..82dfb3e137ea9 100644
+--- a/Makefile
++++ b/Makefile
+@@ -1,7 +1,7 @@
+ # SPDX-License-Identifier: GPL-2.0
+ VERSION = 6
+ PATCHLEVEL = 12
+-SUBLEVEL = 114
++SUBLEVEL = 115
+ EXTRAVERSION =
+ NAME = Baby Opossum Posse
+ 

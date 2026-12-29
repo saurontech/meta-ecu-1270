@@ -1,0 +1,44 @@
+From 9040c355e8c13106f5683b16059a202efe964d30 Mon Sep 17 00:00:00 2001
+From: Claudiu Beznea <claudiu.beznea.uj@bp.renesas.com>
+Date: Tue, 17 Nov 2026 13:50:15 +0200
+Subject: [PATCH 1749/2613] i3c: renesas: Return immediately if there is no
+ transfer
+
+commit 33b5ecc5a16e270c8e0dd9835e7d9d2522f64129 upstream.
+
+There is no need to allocate a transfer structure when i2c_nxfers is zero.
+Return immediately instead of unnecessarily allocating memory.
+
+Signed-off-by: Claudiu Beznea <claudiu.beznea.uj@bp.renesas.com>
+Reviewed-by: Frank Li <Frank.Li@nxp.com>
+Tested-by: Tommaso Merciai <tommaso.merciai.xr@bp.renesas.com>
+Link: https://patch.msgid.link/20260713130545.568657-11-claudiu.beznea+renesas@tuxon.dev
+Signed-off-by: Alexandre Belloni <alexandre.belloni@bootlin.com>
+Signed-off-by: Claudiu Beznea <claudiu.beznea.uj@bp.renesas.com>
+Reviewed-by: Nobuhiro Iwamatsu <nobuhiro.iwamatsu.x90@mail.toshiba>
+Signed-off-by: Pavel Machek <pavel@nabladev.com>
+---
+ drivers/i3c/master/renesas-i3c.c | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/drivers/i3c/master/renesas-i3c.c b/drivers/i3c/master/renesas-i3c.c
+index fc72ab162dd20..97c4d5dea484a 100644
+--- a/drivers/i3c/master/renesas-i3c.c
++++ b/drivers/i3c/master/renesas-i3c.c
+@@ -957,13 +957,13 @@ static int renesas_i3c_i2c_xfers(struct i2c_dev_desc *dev,
+ 	u8 start_bit = CNDCTL_STCND;
+ 	int i;
+ 
++	if (!i2c_nxfers)
++		return 0;
++
+ 	struct renesas_i3c_xfer *xfer __free(kfree) = renesas_i3c_alloc_xfer(i3c, 1);
+ 	if (!xfer)
+ 		return -ENOMEM;
+ 
+-	if (!i2c_nxfers)
+-		return 0;
+-
+ 	renesas_i3c_bus_enable(m, false);
+ 
+ 	init_completion(&xfer->comp);

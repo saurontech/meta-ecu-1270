@@ -1,0 +1,42 @@
+From ac35d62746c5e0a9f5544cff0df7a5188abf16c4 Mon Sep 17 00:00:00 2001
+From: Claudiu Beznea <claudiu.beznea@tuxon.dev>
+Date: Thu, 26 Nov 2026 16:55:25 +0100
+Subject: [PATCH 2583/2613] dmaengine: sh: rz-dmac: Drop goto instruction and
+ label
+
+commit 7badd294fc82629378b153327c57b8ba453688c7 upstream.
+
+There is no need to jump to the done label, so return immediately.
+
+Reviewed-by: Frank Li <Frank.Li@nxp.com>
+Signed-off-by: Claudiu Beznea <claudiu.beznea.uj@bp.renesas.com>
+Link: https://patch.msgid.link/20260316133252.240348-5-claudiu.beznea.uj@bp.renesas.com
+Signed-off-by: Vinod Koul <vkoul@kernel.org>
+Signed-off-by: Tommaso Merciai <tommaso.merciai.xr@bp.renesas.com>
+Signed-off-by: Pavel Machek <pavel@nabladev.com>
+---
+ drivers/dma/sh/rz-dmac.c | 4 +---
+ 1 file changed, 1 insertion(+), 3 deletions(-)
+
+diff --git a/drivers/dma/sh/rz-dmac.c b/drivers/dma/sh/rz-dmac.c
+index 49603a03400e0..d9403ec2fbbc4 100644
+--- a/drivers/dma/sh/rz-dmac.c
++++ b/drivers/dma/sh/rz-dmac.c
+@@ -705,7 +705,7 @@ static void rz_dmac_irq_handle_channel(struct rz_dmac_chan *channel)
+ 
+ 		scoped_guard(spinlock_irqsave, &channel->vc.lock)
+ 			rz_dmac_ch_writel(channel, CHCTRL_DEFAULT, CHCTRL, 1);
+-		goto done;
++		return;
+ 	}
+ 
+ 	/*
+@@ -713,8 +713,6 @@ static void rz_dmac_irq_handle_channel(struct rz_dmac_chan *channel)
+ 	 * zeros to CHCTRL is just ignored by HW.
+ 	 */
+ 	rz_dmac_ch_writel(channel, CHCTRL_CLREND, CHCTRL, 1);
+-done:
+-	return;
+ }
+ 
+ static irqreturn_t rz_dmac_irq_handler(int irq, void *dev_id)

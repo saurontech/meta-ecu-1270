@@ -1,0 +1,49 @@
+From 62b0d2fb958d20ca32bf494b031bf4c19e543416 Mon Sep 17 00:00:00 2001
+From: Claudiu Beznea <claudiu.beznea.uj@bp.renesas.com>
+Date: Tue, 17 Nov 2026 13:50:20 +0200
+Subject: [PATCH 1754/2613] i3c: renesas: Use the "dev_name:irq_name" format
+ for the interrupt name
+
+commit 0c863015fcd6d58843f0f012b69ae9e22c00d9dc upstream.
+
+Use the "dev_name:irq_name" format for the interrupt names. This makes it
+easier to identify interrupts in systems where multiple devices may request
+interrupts with the same name.
+
+Reviewed-by: Frank Li <Frank.Li@nxp.com>
+Signed-off-by: Claudiu Beznea <claudiu.beznea.uj@bp.renesas.com>
+Tested-by: Tommaso Merciai <tommaso.merciai.xr@bp.renesas.com>
+Link: https://patch.msgid.link/20260713130545.568657-16-claudiu.beznea+renesas@tuxon.dev
+Signed-off-by: Alexandre Belloni <alexandre.belloni@bootlin.com>
+Signed-off-by: Claudiu Beznea <claudiu.beznea.uj@bp.renesas.com>
+Reviewed-by: Nobuhiro Iwamatsu <nobuhiro.iwamatsu.x90@mail.toshiba>
+Signed-off-by: Pavel Machek <pavel@nabladev.com>
+---
+ drivers/i3c/master/renesas-i3c.c | 9 ++++++++-
+ 1 file changed, 8 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/i3c/master/renesas-i3c.c b/drivers/i3c/master/renesas-i3c.c
+index bf576e6cc895c..4a7b54ae4808c 100644
+--- a/drivers/i3c/master/renesas-i3c.c
++++ b/drivers/i3c/master/renesas-i3c.c
+@@ -1409,12 +1409,19 @@ static int renesas_i3c_probe(struct platform_device *pdev)
+ 		return ret;
+ 
+ 	for (i = 0; i < ARRAY_SIZE(renesas_i3c_irqs); i++) {
++		const char *irqname;
++
+ 		ret = platform_get_irq_byname(pdev, renesas_i3c_irqs[i].name);
+ 		if (ret < 0)
+ 			return ret;
+ 
++		irqname = devm_kasprintf(&pdev->dev, GFP_KERNEL, "%s:%s", dev_name(&pdev->dev),
++					 renesas_i3c_irqs[i].desc);
++		if (!irqname)
++			return -ENOMEM;
++
+ 		ret = devm_request_irq(&pdev->dev, ret, renesas_i3c_irqs[i].isr,
+-				       0, renesas_i3c_irqs[i].desc, i3c);
++				       0, irqname, i3c);
+ 		if (ret)
+ 			return ret;
+ 	}

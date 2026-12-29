@@ -1,0 +1,17 @@
+From bdc067e0e7b1c5cdc346e9bd6894aec37b252766 Mon Sep 17 00:00:00 2001
+From: Pavel Machek <pavel@ucw.cz>
+Date: Thu, 19 Nov 2026 11:57:54 +0100
+Subject: [PATCH 681/681] Mark this as 6.12.118-cip36 release.
+
+Signed-off-by: Pavel Machek <pavel@nabladev.com>
+---
+ localversion-cip | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/localversion-cip b/localversion-cip
+index 33b82ff726e76..c09d115630952 100644
+--- a/localversion-cip
++++ b/localversion-cip
+@@ -1 +1 @@
+--cip35
++-cip36

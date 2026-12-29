@@ -1,0 +1,44 @@
+From dcc9fc9b9ade36abe867bcdda8e80f8cfba56d86 Mon Sep 17 00:00:00 2001
+From: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Date: Wed, 11 Nov 2026 09:19:00 +0000
+Subject: [PATCH 1851/1852] arm64: dts: renesas: rzt2h-n2h-evk: Enable RTC
+ support
+
+commit b367a2544e5c41ce6038fea19929a360b35a9e71 upstream.
+
+Enable RTC support on RZ/T2H and RZ/N2H EVKs.
+
+Signed-off-by: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Reviewed-by: Geert Uytterhoeven <geert+renesas@glider.be>
+Link: https://patch.msgid.link/20260824075936.2904336-4-prabhakar.mahadev-lad.rj@bp.renesas.com
+Signed-off-by: Geert Uytterhoeven <geert+renesas@glider.be>
+Signed-off-by: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Signed-off-by: Nobuhiro Iwamatsu <nobuhiro.iwamatsu.x90@mail.toshiba>
+Reviewed-by: Pavel Machek <pavel@nabladev.com>
+---
+ arch/arm64/boot/dts/renesas/rzt2h-n2h-evk-common.dtsi | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/renesas/rzt2h-n2h-evk-common.dtsi b/arch/arm64/boot/dts/renesas/rzt2h-n2h-evk-common.dtsi
+index 5123a6caa4016..ec5462d60a27e 100644
+--- a/arch/arm64/boot/dts/renesas/rzt2h-n2h-evk-common.dtsi
++++ b/arch/arm64/boot/dts/renesas/rzt2h-n2h-evk-common.dtsi
+@@ -20,6 +20,7 @@ aliases {
+ 		i2c1 = &i2c1;
+ 		mmc0 = &sdhi0;
+ 		mmc1 = &sdhi1;
++		rtc0 = &rtc0;
+ 		serial0 = &sci0;
+ 		spi0 = &xspi0;
+ 		spi1 = &xspi1;
+@@ -375,6 +376,10 @@ xspi1_pins: xspi1-pins {
+ 	};
+ };
+ 
++&rtc0 {
++	status = "okay";
++};
++
+ &sci0 {
+ 	pinctrl-0 = <&sci0_pins>;
+ 	pinctrl-names = "default";

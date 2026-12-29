@@ -1,0 +1,40 @@
+From 6f3f5e30b350d7a24e79d47c2605c261bf09cb15 Mon Sep 17 00:00:00 2001
+From: Claudiu Beznea <claudiu.beznea.uj@bp.renesas.com>
+Date: Thu, 26 Nov 2026 17:01:15 +0100
+Subject: [PATCH 2607/2613] ASoC: renesas: rz-ssi: Drop goto label
+
+commit cafadbf430f4b2f3ca4158de48ef6ba4d97fbf17 upstream.
+
+There is no need to jump to a label just to return. Return directly
+instead.
+
+Signed-off-by: Claudiu Beznea <claudiu.beznea.uj@bp.renesas.com>
+Link: https://patch.msgid.link/20260119195252.3362486-5-claudiu.beznea.uj@bp.renesas.com
+Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Tommaso Merciai <tommaso.merciai.xr@bp.renesas.com>
+Signed-off-by: Pavel Machek <pavel@nabladev.com>
+---
+ sound/soc/sh/rz-ssi.c | 3 +--
+ 1 file changed, 1 insertion(+), 2 deletions(-)
+
+diff --git a/sound/soc/sh/rz-ssi.c b/sound/soc/sh/rz-ssi.c
+index 11165dafe51a2..c892dcd1e6194 100644
+--- a/sound/soc/sh/rz-ssi.c
++++ b/sound/soc/sh/rz-ssi.c
+@@ -889,7 +889,7 @@ static int rz_ssi_dai_trigger(struct snd_pcm_substream *substream, int cmd,
+ 		for (i = 0; i < num_transfer; i++) {
+ 			ret = strm->transfer(ssi, strm);
+ 			if (ret)
+-				goto done;
++				return ret;
+ 		}
+ 
+ 		ret = rz_ssi_start(ssi, strm);
+@@ -905,7 +905,6 @@ static int rz_ssi_dai_trigger(struct snd_pcm_substream *substream, int cmd,
+ 		break;
+ 	}
+ 
+-done:
+ 	return ret;
+ }
+ 

@@ -1,0 +1,71 @@
+From 04782ca9ef285638e5b1c8b6d1f8671ad53807bd Mon Sep 17 00:00:00 2001
+From: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Date: Mon, 2 Nov 2026 13:02:12 +0000
+Subject: [PATCH 0257/1852] arm64: dts: renesas: r9a09g057h44-rzv2h-evk: Enable
+ PCIe
+
+commit 90a9d595f36ba11d95568acfda641a7e371f627d upstream.
+
+Enable the PCIE1 slot which is connected to PCIe0 channel.
+
+Signed-off-by: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Reviewed-by: Geert Uytterhoeven <geert+renesas@glider.be>
+Link: https://patch.msgid.link/20260708163311.222176-3-prabhakar.mahadev-lad.rj@bp.renesas.com
+Signed-off-by: Geert Uytterhoeven <geert+renesas@glider.be>
+[PL: Added pcie_refclk node as versa support is missing]
+Signed-off-by: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Signed-off-by: Nobuhiro Iwamatsu <nobuhiro.iwamatsu.x90@mail.toshiba>
+Reviewed-by: Pavel Machek <pavel@nabladev.com>
+---
+ .../dts/renesas/r9a09g057h44-rzv2h-evk.dts    | 24 +++++++++++++++++++
+ 1 file changed, 24 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/renesas/r9a09g057h44-rzv2h-evk.dts b/arch/arm64/boot/dts/renesas/r9a09g057h44-rzv2h-evk.dts
+index 5540b97a4a9ea..35baa63a67b6b 100644
+--- a/arch/arm64/boot/dts/renesas/r9a09g057h44-rzv2h-evk.dts
++++ b/arch/arm64/boot/dts/renesas/r9a09g057h44-rzv2h-evk.dts
+@@ -69,6 +69,12 @@ memory@240000000 {
+ 		reg = <0x2 0x40000000 0x2 0x00000000>;
+ 	};
+ 
++	pcie_refclk: clock-pcie-ref {
++		compatible = "fixed-clock";
++		#clock-cells = <0>;
++		clock-frequency = <100000000>;
++	};
++
+ 	reg_0p8v: regulator-0p8v {
+ 		compatible = "regulator-fixed";
+ 
+@@ -343,6 +349,18 @@ &ostm7 {
+ 	status = "okay";
+ };
+ 
++&pcie0 {
++	pinctrl-0 = <&pcie0_pins>;
++	pinctrl-names = "default";
++	num-lanes = <4>;
++	status = "okay";
++};
++
++&pcie_port0 {
++	clocks = <&pcie_refclk>;
++	clock-names = "ref";
++};
++
+ &pinctrl {
+ 	eth0_pins: eth0 {
+ 		pins = "ET0_TXC_TXCLK";
+@@ -389,6 +407,12 @@ i2c8_pins: i2c8 {
+ 			 <RZV2H_PORT_PINMUX(0, 7, 1)>; /* I2C8_SCL */
+ 	};
+ 
++	pcie0_pins: pcie0 {
++		pins = "PCIE0_RSTOUTB";
++		slew-rate = <0>;
++		renesas,output-impedance = <2>;
++	};
++
+ 	scif_pins: scif {
+ 		pins = "SCIF_TXD", "SCIF_RXD";
+ 		renesas,output-impedance = <1>;

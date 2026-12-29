@@ -1,0 +1,50 @@
+From 4ccfc4eb5b34531f801353c99d85da86aaede9a5 Mon Sep 17 00:00:00 2001
+From: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Date: Mon, 2 Nov 2026 21:11:27 +0000
+Subject: [PATCH 0261/1852] memory: renesas-rpc-if: Consolidate XSPI_CDTBUF0
+ updates in write path
+
+commit 008a7b9631864b708ffc06d42264aeef09f09800 upstream.
+
+Program the XSPI_CDTBUF0 TRTYPE, DATASIZE and ADDSIZE fields with a
+single regmap_update_bits() call in the RPCIF_DATA_OUT transfer path.
+
+The existing code updates these fields through three separate
+read-modify-write operations even though all values are known before the
+transfer request is issued. Combine the updates into a single register
+access to reduce overhead and simplify the configuration sequence.
+
+Signed-off-by: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Link: https://patch.msgid.link/20260727103449.3188105-4-prabhakar.mahadev-lad.rj@bp.renesas.com
+Signed-off-by: Krzysztof Kozlowski <krzk@kernel.org>
+Signed-off-by: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Signed-off-by: Nobuhiro Iwamatsu <nobuhiro.iwamatsu.x90@mail.toshiba>
+Reviewed-by: Pavel Machek <pavel@nabladev.com>
+---
+ drivers/memory/renesas-rpc-if.c | 9 ++-------
+ 1 file changed, 2 insertions(+), 7 deletions(-)
+
+diff --git a/drivers/memory/renesas-rpc-if.c b/drivers/memory/renesas-rpc-if.c
+index 655ca50d1c6a1..6dd968ca62b32 100644
+--- a/drivers/memory/renesas-rpc-if.c
++++ b/drivers/memory/renesas-rpc-if.c
+@@ -660,17 +660,12 @@ static int xspi_manual_xfer_impl(struct rpcif_priv *xspi)
+ 			u32 bytes_left = xspi->xferlen - pos;
+ 			u32 nbytes, data[2], *p = data;
+ 
+-			regmap_update_bits(xspi->regmap, XSPI_CDTBUF0,
+-					   XSPI_CDTBUF_TRTYPE, XSPI_CDTBUF_TRTYPE);
+-
+ 			nbytes = bytes_left >= max ? max : bytes_left;
+ 
+ 			regmap_update_bits(xspi->regmap, XSPI_CDTBUF0,
+-					   XSPI_CDTBUF_DATASIZE(0xf),
+-					   XSPI_CDTBUF_DATASIZE(nbytes));
+-
+-			regmap_update_bits(xspi->regmap, XSPI_CDTBUF0,
++					   XSPI_CDTBUF_TRTYPE | XSPI_CDTBUF_DATASIZE(0xf) |
+ 					   XSPI_CDTBUF_ADDSIZE(0x7),
++					   XSPI_CDTBUF_TRTYPE | XSPI_CDTBUF_DATASIZE(nbytes) |
+ 					   XSPI_CDTBUF_ADDSIZE(xspi->addr_nbytes));
+ 
+ 			memcpy(data, xspi->buffer + pos, nbytes);

@@ -1,0 +1,48 @@
+From 02d0c39d72210dcb2af06e1c8575d2f07e94ae73 Mon Sep 17 00:00:00 2001
+From: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Date: Wed, 11 Nov 2026 09:18:57 +0000
+Subject: [PATCH 1848/1852] rtc: rzn1: Add support for Renesas RZ/T2H and
+ RZ/N2H SoCs
+
+commit b418fa370ea69fc5824e70b63d9f4c93249762e7 upstream.
+
+Add support for the RTC block found on the Renesas RZ/T2H (R9A09G077)
+and RZ/N2H (R9A09G087) SoCs.
+
+These SoCs integrate a closely related variant of the RZ/N1 RTC IP, but
+do not implement the RTCA0SUBU register. Use variant-specific match data
+to disable SUBU support for these SoCs.
+
+Signed-off-by: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Reviewed-by: Wolfram Sang <wsa+renesas@sang-engineering.com>
+Tested-by: Wolfram Sang <wsa+renesas@sang-engineering.com>
+Link: https://patch.msgid.link/20260821211032.13554-18-prabhakar.mahadev-lad.rj@bp.renesas.com
+Signed-off-by: Alexandre Belloni <alexandre.belloni@bootlin.com>
+Signed-off-by: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Signed-off-by: Nobuhiro Iwamatsu <nobuhiro.iwamatsu.x90@mail.toshiba>
+Reviewed-by: Pavel Machek <pavel@nabladev.com>
+---
+ drivers/rtc/rtc-rzn1.c | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/drivers/rtc/rtc-rzn1.c b/drivers/rtc/rtc-rzn1.c
+index be872315b3f8e..718e16fce7e5a 100644
+--- a/drivers/rtc/rtc-rzn1.c
++++ b/drivers/rtc/rtc-rzn1.c
+@@ -523,11 +523,16 @@ static int rzn1_rtc_probe(struct platform_device *pdev)
+ 	return devm_rtc_register_device(rtc->rtcdev);
+ }
+ 
++static const struct rzn1_rtc_data rzn1_rtc_rzt2h_data = {
++	.has_subu = false,
++};
++
+ static const struct rzn1_rtc_data rzn1_rtc_rzn1_data = {
+ 	.has_subu = true,
+ };
+ 
+ static const struct of_device_id rzn1_rtc_of_match[] = {
++	{ .compatible	= "renesas,r9a09g077-rtc", .data = &rzn1_rtc_rzt2h_data },
+ 	{ .compatible	= "renesas,rzn1-rtc", .data = &rzn1_rtc_rzn1_data },
+ 	{ /* sentinel */ }
+ };

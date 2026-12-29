@@ -1,0 +1,34 @@
+From a6f2dfeedb44a04a9c8c32263e3799e80e3f1c83 Mon Sep 17 00:00:00 2001
+From: Claudiu Beznea <claudiu.beznea.uj@bp.renesas.com>
+Date: Tue, 17 Nov 2026 13:50:23 +0200
+Subject: [PATCH 1757/2613] i3c: renesas: Drop unused structure member
+ 'resuming'
+
+commit 2cdb9c2138bef5f767dd786431fd6ca7581177aa upstream.
+
+The struct renesas_i3c::resuming is a leftover from a rebase. It is not
+used anywhere within the driver. Drop it.
+
+Signed-off-by: Claudiu Beznea <claudiu.beznea.uj@bp.renesas.com>
+Reviewed-by: Frank Li <Frank.Li@nxp.com>
+Link: https://patch.msgid.link/20260721191618.1850795-1-claudiu.beznea+renesas@tuxon.dev
+Signed-off-by: Alexandre Belloni <alexandre.belloni@bootlin.com>
+Signed-off-by: Claudiu Beznea <claudiu.beznea.uj@bp.renesas.com>
+Reviewed-by: Nobuhiro Iwamatsu <nobuhiro.iwamatsu.x90@mail.toshiba>
+Signed-off-by: Pavel Machek <pavel@nabladev.com>
+---
+ drivers/i3c/master/renesas-i3c.c | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/drivers/i3c/master/renesas-i3c.c b/drivers/i3c/master/renesas-i3c.c
+index 6effdb6339849..8249ef3387074 100644
+--- a/drivers/i3c/master/renesas-i3c.c
++++ b/drivers/i3c/master/renesas-i3c.c
+@@ -262,7 +262,6 @@ struct renesas_i3c {
+ 	u8 addrs[RENESAS_I3C_MAX_DEVS];
+ 	unsigned long rate;
+ 	enum i3c_internal_state internal_state;
+-	bool resuming;
+ 	u32 free_pos;
+ 	u32 dyn_addr;
+ 	u32 i2c_STDBR;

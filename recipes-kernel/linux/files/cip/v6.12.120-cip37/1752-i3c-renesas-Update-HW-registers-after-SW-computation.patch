@@ -1,0 +1,85 @@
+From 74093ea4dfb33be7c2ccab0ce54b65d6942117ed Mon Sep 17 00:00:00 2001
+From: Claudiu Beznea <claudiu.beznea.uj@bp.renesas.com>
+Date: Tue, 17 Nov 2026 13:50:18 +0200
+Subject: [PATCH 1752/2613] i3c: renesas: Update HW registers after SW
+ computations are done
+
+commit 826a7d3d5ff2296d021a6a4521544b852609047a upstream.
+
+renesas_i3c_bus_init() performs a number of computations and software
+cache updates, interleaving them with hardware register writes. While
+this works today, it makes it harder to minimize the time the controller
+must remain powered when runtime PM is introduced.
+
+Perform all software computations and cache updates first, then update
+the hardware registers. This prepares for future runtime PM support.
+
+Reviewed-by: Frank Li <Frank.Li@nxp.com>
+Signed-off-by: Claudiu Beznea <claudiu.beznea.uj@bp.renesas.com>
+Tested-by: Tommaso Merciai <tommaso.merciai.xr@bp.renesas.com>
+Link: https://patch.msgid.link/20260713130545.568657-14-claudiu.beznea+renesas@tuxon.dev
+Signed-off-by: Alexandre Belloni <alexandre.belloni@bootlin.com>
+Signed-off-by: Claudiu Beznea <claudiu.beznea.uj@bp.renesas.com>
+Reviewed-by: Nobuhiro Iwamatsu <nobuhiro.iwamatsu.x90@mail.toshiba>
+Signed-off-by: Pavel Machek <pavel@nabladev.com>
+---
+ drivers/i3c/master/renesas-i3c.c | 28 ++++++++++++++--------------
+ 1 file changed, 14 insertions(+), 14 deletions(-)
+
+diff --git a/drivers/i3c/master/renesas-i3c.c b/drivers/i3c/master/renesas-i3c.c
+index f7010ab3d8f5b..1fec310ed5d17 100644
+--- a/drivers/i3c/master/renesas-i3c.c
++++ b/drivers/i3c/master/renesas-i3c.c
+@@ -565,10 +565,6 @@ static int renesas_i3c_bus_init(struct i3c_master_controller *m)
+ 	if (!i3c->rate)
+ 		return -EINVAL;
+ 
+-	ret = renesas_i3c_reset(i3c);
+-	if (ret)
+-		return ret;
+-
+ 	i2c_total_ticks = DIV_ROUND_UP(i3c->rate, bus->scl_rate.i2c);
+ 	i3c_total_ticks = DIV_ROUND_UP(i3c->rate, bus->scl_rate.i3c);
+ 
+@@ -619,27 +615,31 @@ static int renesas_i3c_bus_init(struct i3c_master_controller *m)
+ 			STDBR_SBRHO(double_SBR, od_high_ticks) |
+ 			STDBR_SBRLP(pp_low_ticks) |
+ 			STDBR_SBRHP(pp_high_ticks);
+-	renesas_writel(i3c->regs, STDBR, i3c->i3c_STDBR);
+ 
+ 	/* Extended Bit Rate setting */
+ 	i3c->extbr = EXTBR_EBRLO(od_low_ticks) | EXTBR_EBRHO(od_high_ticks) |
+ 		     EXTBR_EBRLP(pp_low_ticks) | EXTBR_EBRHP(pp_high_ticks);
+-	renesas_writel(i3c->regs, EXTBR, i3c->extbr);
+-
+-	renesas_writel(i3c->regs, REFCKCTL, REFCKCTL_IREFCKS(cks));
+-	i3c->refclk_div = cks;
+-
+-	/* I3C hw init*/
+-	renesas_i3c_hw_init(i3c);
+ 
+ 	ret = i3c_master_get_free_addr(m, 0);
+ 	if (ret < 0)
+ 		return ret;
+ 
++	info.dyn_addr = ret;
+ 	i3c->dyn_addr = ret;
+-	renesas_writel(i3c->regs, MSDVAD, MSDVAD_MDYAD(ret) | MSDVAD_MDYADV);
++	i3c->refclk_div = cks;
++
++	ret = renesas_i3c_reset(i3c);
++	if (ret)
++		return ret;
++
++	renesas_writel(i3c->regs, STDBR, i3c->i3c_STDBR);
++	renesas_writel(i3c->regs, EXTBR, i3c->extbr);
++	renesas_writel(i3c->regs, REFCKCTL, REFCKCTL_IREFCKS(cks));
++	renesas_writel(i3c->regs, MSDVAD, MSDVAD_MDYAD(i3c->dyn_addr) | MSDVAD_MDYADV);
++
++	/* I3C hw init*/
++	renesas_i3c_hw_init(i3c);
+ 
+-	info.dyn_addr = ret;
+ 	return i3c_master_set_info(&i3c->base, &info);
+ }
+ 

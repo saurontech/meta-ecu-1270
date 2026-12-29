@@ -1,0 +1,43 @@
+From e2e4b92c2b2a3ae78423cb343951cb5d2241b405 Mon Sep 17 00:00:00 2001
+From: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Date: Mon, 23 Nov 2026 08:31:51 +0100
+Subject: [PATCH 1736/2613] Linux 6.12.119
+
+Link: https://lore.kernel.org/r/20261118150007.957976754@linuxfoundation.org
+Tested-by: Brett A C Sheffield <bacs@librecast.net>
+Tested-by: Peter Schneider <pschneider1968@googlemail.com>
+Tested-by: Shuah Khan <skhan@linuxfoundation.org>
+Tested-by: Richard Narron <richard@aaazen.com>
+Tested-by: Sean Lyon <sean@seanlyon.dev>
+Tested-by: Ron Economos <re@w6rz.net>
+Tested-by: Salvatore Bonaccorso <carnil@debian.org>
+Link: https://lore.kernel.org/r/20261120054951.366579794@linuxfoundation.org
+Tested-by: Brett A C Sheffield <bacs@librecast.net>
+Tested-by: Francesco Dolcini <francesco.dolcini@toradex.com>
+Tested-by: Salvatore Bonaccorso <carnil@debian.org>
+Tested-by: Pavel Machek (CIP) <pavel@nabladev.com>
+Tested-by: Dominique Martinet <dominique.martinet@atmark-techno.com>
+Tested-by: Miguel Ojeda <ojeda@kernel.org>
+Tested-by: Florian Fainelli <florian.fainelli@broadcom.com>
+Tested-by: Richard Narron <richard@aaazen.com>
+Tested-by: Barry K. Nathan <barryn@pobox.com>
+Tested-by: Peter Schneider <pschneider1968@googlemail.com>
+Tested-by: SJ Park <sj@kernel.org>
+Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+---
+ Makefile | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/Makefile b/Makefile
+index c0d66e826498b..eb57b2a59cfea 100644
+--- a/Makefile
++++ b/Makefile
+@@ -1,7 +1,7 @@
+ # SPDX-License-Identifier: GPL-2.0
+ VERSION = 6
+ PATCHLEVEL = 12
+-SUBLEVEL = 118
++SUBLEVEL = 119
+ EXTRAVERSION =
+ NAME = Baby Opossum Posse
+ 

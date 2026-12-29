@@ -1,0 +1,32 @@
+From dd0482df34d488b569043b7008ac5b7a0b146a86 Mon Sep 17 00:00:00 2001
+From: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
+Date: Mon, 9 Nov 2026 12:20:41 +0100
+Subject: [PATCH 1806/1852] ARM: 9463/1: Allow to enable RT
+
+[ Upstream commit c6e61c06d6061750597e79c598acb5dead44c35b ]
+
+All known issues have been adressed.
+Allow to select RT.
+
+Acked-by: Linus Walleij <linus.walleij@linaro.org>
+Reviewed-by: Arnd Bergmann <arnd@arndb.de>
+Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
+Signed-off-by: Russell King (Oracle) <rmk+kernel@armlinux.org.uk>
+Signed-off-by: Jan Kiszka <jan.kiszka@siemens.com>
+Signed-off-by: Pavel Machek <pavel@nabladev.com>
+---
+ arch/arm/Kconfig | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/arch/arm/Kconfig b/arch/arm/Kconfig
+index 5f0e12a84eaa1..bbf84b0ac0b50 100644
+--- a/arch/arm/Kconfig
++++ b/arch/arm/Kconfig
+@@ -40,6 +40,7 @@ config ARM
+ 	select ARCH_SUPPORTS_CFI_CLANG
+ 	select ARCH_SUPPORTS_HUGETLBFS if ARM_LPAE
+ 	select ARCH_SUPPORTS_PER_VMA_LOCK
++	select ARCH_SUPPORTS_RT
+ 	select ARCH_USE_BUILTIN_BSWAP
+ 	select ARCH_USE_CMPXCHG_LOCKREF
+ 	select ARCH_USE_MEMTEST

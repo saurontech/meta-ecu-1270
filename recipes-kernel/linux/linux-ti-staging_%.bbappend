@@ -7,6 +7,10 @@ SRC_URI:append:j722s-ecu1270 = " file://0001-add-dts-for-ecu-1270-ES2-hardware.p
 SRC_URI:append:j722s-ecu1270 = " file://0002-add-hdmi-support.patch"
 SRC_URI:append:j722s-ecu1270 = " file://0003-CPU-used-on-ecu1270-has-no-VPU-and-RTI15.patch"
 SRC_URI:append:j722s-ecu1270 = " file://0004-enable-gpio-wdt.patch"
+
+# s2idle suspend/resume fixes, applied after the product patches above
+require files/suspend/suspend.inc
+
 SRC_URI:append:j722s-ecu1270 = " file://rauc.cfg"
 SRC_URI:append:j722s-ecu1270 = " file://gpio_wdt.cfg"
 SRC_URI:append:j722s-ecu1270 = " file://uart.cfg"

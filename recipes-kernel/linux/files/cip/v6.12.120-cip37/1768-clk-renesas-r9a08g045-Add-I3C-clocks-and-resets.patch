@@ -1,0 +1,54 @@
+From e1950cfdc7e5b97f1324004b7ccc62b4d2327e4d Mon Sep 17 00:00:00 2001
+From: Wolfram Sang <wsa+renesas@sang-engineering.com>
+Date: Tue, 17 Nov 2026 13:50:34 +0200
+Subject: [PATCH 1768/2613] clk: renesas: r9a08g045: Add I3C clocks and resets
+
+commit 148bda0cfeae913b1212c4c683e6d3f6ae1a5e69 upstream.
+
+Extracted from the BSP driver and rebased.
+
+Signed-off-by: Wolfram Sang <wsa+renesas@sang-engineering.com>
+Reviewed-by: Geert Uytterhoeven <geert+renesas@glider.be>
+Link: https://lore.kernel.org/20250630192438.38311-2-wsa+renesas@sang-engineering.com
+Signed-off-by: Geert Uytterhoeven <geert+renesas@glider.be>
+[claudiu.beznea: fixed conflict b/w PCIe and I3C clocks and resets by
+ keeping them all]
+Signed-off-by: Claudiu Beznea <claudiu.beznea.uj@bp.renesas.com>
+Reviewed-by: Nobuhiro Iwamatsu <nobuhiro.iwamatsu.x90@mail.toshiba>
+Signed-off-by: Pavel Machek <pavel@nabladev.com>
+---
+ drivers/clk/renesas/r9a08g045-cpg.c | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/drivers/clk/renesas/r9a08g045-cpg.c b/drivers/clk/renesas/r9a08g045-cpg.c
+index 2b71a2ff6292b..20e97f2f1ebaa 100644
+--- a/drivers/clk/renesas/r9a08g045-cpg.c
++++ b/drivers/clk/renesas/r9a08g045-cpg.c
+@@ -179,6 +179,7 @@ static const struct cpg_core_clk r9a08g045_core_clks[] __initconst = {
+ 	DEF_G3S_DIV("P3", R9A08G045_CLK_P3, CLK_PLL3_DIV2_4, DIVPL3C, G3S_DIVPL3C_STS,
+ 		    dtable_1_32, 0, 0, 0, NULL),
+ 	DEF_FIXED("P3_DIV2", CLK_P3_DIV2, R9A08G045_CLK_P3, 1, 2),
++	DEF_FIXED("P5", R9A08G045_CLK_P5, CLK_PLL2_DIV2, 1, 4),
+ 	DEF_FIXED("ZT", R9A08G045_CLK_ZT, CLK_PLL3_DIV2_8, 1, 1),
+ 	DEF_FIXED("S0", R9A08G045_CLK_S0, CLK_SEL_PLL4, 1, 2),
+ 	DEF_FIXED("OSC", R9A08G045_OSCCLK, CLK_EXTAL, 1, 1),
+@@ -292,6 +293,10 @@ static const struct rzg2l_mod_clk r9a08g045_mod_clks[] = {
+ 					MSTOP(BUS_PERI_COM, BIT(10))),
+ 	DEF_MOD("pci_clkl1pm",		R9A08G045_PCI_CLKL1PM, R9A08G045_CLK_ZT, 0x608, 1,
+ 					MSTOP(BUS_PERI_COM, BIT(10))),
++	DEF_MOD("i3c_pclk",             R9A08G045_I3C_PCLK, R9A08G045_CLK_TSU, 0x610, 0,
++					MSTOP(BUS_MCPU3, BIT(10))),
++	DEF_MOD("i3c_tclk",             R9A08G045_I3C_TCLK, R9A08G045_CLK_P5, 0x610, 1,
++					MSTOP(BUS_MCPU3, BIT(10))),
+ 	DEF_MOD("vbat_bclk",		R9A08G045_VBAT_BCLK, R9A08G045_OSCCLK, 0x614, 0,
+ 					MSTOP(BUS_MCPU3, GENMASK(8, 7))),
+ };
+@@ -339,6 +344,8 @@ static const struct rzg2l_reset r9a08g045_resets[] = {
+ 	DEF_RST(R9A08G045_PCI_RST_RSM_B, 0x908, 4),
+ 	DEF_RST(R9A08G045_PCI_RST_CFG_B, 0x908, 5),
+ 	DEF_RST(R9A08G045_PCI_RST_LOAD_B, 0x908, 6),
++	DEF_RST(R9A08G045_I3C_TRESETN, 0x910, 0),
++	DEF_RST(R9A08G045_I3C_PRESETN, 0x910, 1),
+ 	DEF_RST(R9A08G045_VBAT_BRESETN, 0x914, 0),
+ };
+ 

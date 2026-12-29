@@ -1,0 +1,39 @@
+From 68f90fe3ea0d9ab9059296ce3d56593e1ca7d061 Mon Sep 17 00:00:00 2001
+From: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Date: Mon, 2 Nov 2026 21:11:25 +0000
+Subject: [PATCH 0259/1852] memory: renesas-rpc-if: Mark XSPI_CDD1BUF0 as
+ volatile
+
+commit 3db1fb5e1bb4c9eefc554f985f6f3316fa1292e5 upstream.
+
+Add XSPI_CDD1BUF0 to the xSPI regmap volatile register table.
+
+XSPI_CDD1BUF0 is a data buffer register used during manual transfers and,
+like XSPI_CDD0BUF0, its contents are transient and should not be cached
+by regmap. Mark it as volatile so reads always access the hardware
+register.
+
+Fixes: 687cac9559d8 ("memory: renesas-rpc-if: Add RZ/G3E xSPI support")
+Cc: stable@vger.kernel.org
+Signed-off-by: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Link: https://patch.msgid.link/20260727103449.3188105-2-prabhakar.mahadev-lad.rj@bp.renesas.com
+Signed-off-by: Krzysztof Kozlowski <krzk@kernel.org>
+Signed-off-by: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Signed-off-by: Nobuhiro Iwamatsu <nobuhiro.iwamatsu.x90@mail.toshiba>
+Reviewed-by: Pavel Machek <pavel@nabladev.com>
+---
+ drivers/memory/renesas-rpc-if.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/drivers/memory/renesas-rpc-if.c b/drivers/memory/renesas-rpc-if.c
+index 36fc5fb411079..14d4ed227a65e 100644
+--- a/drivers/memory/renesas-rpc-if.c
++++ b/drivers/memory/renesas-rpc-if.c
+@@ -34,6 +34,7 @@ static const struct regmap_access_table rpcif_volatile_table = {
+ 
+ static const struct regmap_range xspi_volatile_ranges[] = {
+ 	regmap_reg_range(XSPI_CDD0BUF0, XSPI_CDD0BUF0),
++	regmap_reg_range(XSPI_CDD1BUF0, XSPI_CDD1BUF0),
+ };
+ 
+ static const struct regmap_access_table xspi_volatile_table = {

@@ -1,0 +1,34 @@
+From 4ea3369f96e542b58e5d61354d20f2fbb5bb548b Mon Sep 17 00:00:00 2001
+From: Hans Verkuil <hverkuil+cisco@kernel.org>
+Date: Tue, 16 Jun 2026 14:00:12 +0200
+Subject: [PATCH 0382/1852] media: em28xx: dev_info->pr_info since dev has been
+ freed
+
+[ Upstream commit c132b07f7e5853c0df35a9b94b8e204cdc6afdef ]
+
+In em28xx_free_device() dev_info passed &dev->intf->dev,
+but that device can be freed already.
+
+Just use pr_info instead.
+
+Signed-off-by: Hans Verkuil <hverkuil+cisco@kernel.org>
+Tested-by: Hans Verkuil <hverkuil+cisco@kernel.org>
+Signed-off-by: Mauro Carvalho Chehab <mchehab+huawei@kernel.org>
+Signed-off-by: Sasha Levin <sashal@kernel.org>
+---
+ drivers/media/usb/em28xx/em28xx-cards.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/media/usb/em28xx/em28xx-cards.c b/drivers/media/usb/em28xx/em28xx-cards.c
+index b8e207443770e..af2c06a05084d 100644
+--- a/drivers/media/usb/em28xx/em28xx-cards.c
++++ b/drivers/media/usb/em28xx/em28xx-cards.c
+@@ -3556,7 +3556,7 @@ void em28xx_free_device(struct kref *ref)
+ {
+ 	struct em28xx *dev = kref_to_dev(ref);
+ 
+-	dev_info(&dev->intf->dev, "Freeing device\n");
++	pr_info("%s: Freeing device\n", dev->name);
+ 
+ 	if (!dev->disconnected)
+ 		em28xx_release_resources(dev);

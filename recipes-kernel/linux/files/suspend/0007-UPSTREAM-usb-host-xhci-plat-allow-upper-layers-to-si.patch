@@ -1,0 +1,64 @@
+From 55a22728deab3fc4b4076effdd66bde9430092cb Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Th=C3=83=C2=A9o=20Lebrun?= <theo.lebrun@bootlin.com>
+Date: Thu, 13 Nov 2025 18:57:50 +0530
+Subject: [PATCH 07/12] UPSTREAM: usb: host: xhci-plat: allow upper layers to
+ signal power loss
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+commit 668cc6bc1178ac94a6ff0eba3a9e8be59f89c318 upstream.
+
+Now that xhci_resume() exposes a power_lost boolean argument, expose
+that to all xhci-plat implementations. They are free to set it from
+wherever they want:
+ - Their own resume() callback.
+ - The xhci_plat_priv::resume_quirk() callback.
+
+Link: https://lore.kernel.org/all/20250205-s2r-cdns-v7-0-13658a271c3c@bootlin.com/
+Signed-off-by: ThÃ©o Lebrun <theo.lebrun@bootlin.com>
+Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Abhash Kumar Jha <a-kumar2@ti.com>
+(cherry picked from commit 67033d3409f4ff61e316aa475cfa5284d9cf2a40)
+Upstream-Status: Backport [ti-linux-6.12.y 67033d3409f4; mainline 668cc6bc1178]
+---
+ drivers/usb/host/xhci-plat.c | 3 ++-
+ drivers/usb/host/xhci-plat.h | 1 +
+ 2 files changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/usb/host/xhci-plat.c b/drivers/usb/host/xhci-plat.c
+index f56992b8aee0f..06e9b595a9d06 100644
+--- a/drivers/usb/host/xhci-plat.c
++++ b/drivers/usb/host/xhci-plat.c
+@@ -492,6 +492,7 @@ static int xhci_plat_suspend(struct device *dev)
+ static int xhci_plat_resume_common(struct device *dev, bool power_lost)
+ {
+ 	struct usb_hcd	*hcd = dev_get_drvdata(dev);
++	struct xhci_plat_priv *priv = hcd_to_xhci_priv(hcd);
+ 	struct xhci_hcd	*xhci = hcd_to_xhci(hcd);
+ 	int ret;
+ 
+@@ -511,7 +512,7 @@ static int xhci_plat_resume_common(struct device *dev, bool power_lost)
+ 	if (ret)
+ 		goto disable_clks;
+ 
+-	ret = xhci_resume(xhci, power_lost, false);
++	ret = xhci_resume(xhci, power_lost || priv->power_lost, false);
+ 	if (ret)
+ 		goto disable_clks;
+ 
+diff --git a/drivers/usb/host/xhci-plat.h b/drivers/usb/host/xhci-plat.h
+index 8c904b0fe5551..4c2a89bd83a1f 100644
+--- a/drivers/usb/host/xhci-plat.h
++++ b/drivers/usb/host/xhci-plat.h
+@@ -15,6 +15,7 @@ struct usb_hcd;
+ struct xhci_plat_priv {
+ 	const char *firmware_name;
+ 	unsigned long long quirks;
++	bool power_lost;
+ 	void (*plat_start)(struct usb_hcd *);
+ 	int (*init_quirk)(struct usb_hcd *);
+ 	int (*suspend_quirk)(struct usb_hcd *);
+-- 
+2.43.0
+

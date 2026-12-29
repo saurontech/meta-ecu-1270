@@ -1,0 +1,40 @@
+From 0e7ae496eba8476fbf61f6eafddf6641333a3814 Mon Sep 17 00:00:00 2001
+From: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Date: Wed, 11 Nov 2026 09:18:53 +0000
+Subject: [PATCH 1844/1852] rtc: rzn1: Consistently use dev_err_probe()
+
+commit 0e1ae8c654f05d813457bee308f864acea7b5cc1 upstream.
+
+Use dev_err_probe() in the IRQ request error path to make error handling
+consistent with the rest of rzn1_rtc_probe().
+
+Signed-off-by: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Reviewed-by: Geert Uytterhoeven <geert+renesas@glider.be>
+Reviewed-by: Wolfram Sang <wsa+renesas@sang-engineering.com>
+Tested-by: Wolfram Sang <wsa+renesas@sang-engineering.com>
+Link: https://patch.msgid.link/20260821211032.13554-14-prabhakar.mahadev-lad.rj@bp.renesas.com
+Signed-off-by: Alexandre Belloni <alexandre.belloni@bootlin.com>
+Signed-off-by: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Signed-off-by: Nobuhiro Iwamatsu <nobuhiro.iwamatsu.x90@mail.toshiba>
+Reviewed-by: Pavel Machek <pavel@nabladev.com>
+---
+ drivers/rtc/rtc-rzn1.c | 6 ++----
+ 1 file changed, 2 insertions(+), 4 deletions(-)
+
+diff --git a/drivers/rtc/rtc-rzn1.c b/drivers/rtc/rtc-rzn1.c
+index 5849c32148868..0038c8b584284 100644
+--- a/drivers/rtc/rtc-rzn1.c
++++ b/drivers/rtc/rtc-rzn1.c
+@@ -485,10 +485,8 @@ static int rzn1_rtc_probe(struct platform_device *pdev)
+ 	spin_lock_init(&rtc->ctl1_access_lock);
+ 
+ 	ret = devm_request_irq(dev, irq, rzn1_rtc_alarm_irq, 0, "RZN1 RTC Alarm", rtc);
+-	if (ret) {
+-		dev_err(dev, "RTC alarm interrupt not available\n");
+-		return ret;
+-	}
++	if (ret)
++		return dev_err_probe(dev, ret, "RTC alarm interrupt not available\n");
+ 
+ 	irq = platform_get_irq_byname_optional(pdev, "pps");
+ 	if (irq == -EPROBE_DEFER)

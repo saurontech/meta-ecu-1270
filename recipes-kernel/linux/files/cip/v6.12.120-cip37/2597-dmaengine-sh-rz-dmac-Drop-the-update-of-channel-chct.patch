@@ -1,0 +1,52 @@
+From 4207549aca4e867a30c3fe99310b60ecb9041278 Mon Sep 17 00:00:00 2001
+From: Claudiu Beznea <claudiu.beznea.uj@bp.renesas.com>
+Date: Thu, 26 Nov 2026 16:55:39 +0100
+Subject: [PATCH 2597/2613] dmaengine: sh: rz-dmac: Drop the update of
+ channel->chctrl with CHCTRL_SETEN
+
+commit e8baee1d1cddc8e2be7bc362d6dc3fcb2021e873 upstream.
+
+The CHCTRL_SETEN bit is explicitly set in rz_dmac_enable_hw(). Updating
+struct rz_dmac_chan::chctrl with this bit in
+rz_dmac_prepare_desc_for_memcpy() and rz_dmac_prepare_descs_for_slave_sg()
+is unnecessary in the current code base. Moreover, it conflicts with the
+configuration sequence that will be used for cyclic DMA channels during
+suspend to RAM. Cyclic DMA support will be introduced in subsequent
+commits.
+
+This is a preparatory commit for cyclic DMA suspend to RAM support.
+
+Reviewed-by: Frank Li <Frank.Li@nxp.com>
+Tested-by: John Madieu <john.madieu.xa@bp.renesas.com>
+Signed-off-by: Claudiu Beznea <claudiu.beznea.uj@bp.renesas.com>
+Tested-by: Tommaso Merciai <tommaso.merciai.xr@bp.renesas.com>
+Link: https://patch.msgid.link/20260526084710.3491480-12-claudiu.beznea@kernel.org
+Signed-off-by: Vinod Koul <vkoul@kernel.org>
+Signed-off-by: Tommaso Merciai <tommaso.merciai.xr@bp.renesas.com>
+Signed-off-by: Pavel Machek <pavel@nabladev.com>
+---
+ drivers/dma/sh/rz-dmac.c | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/dma/sh/rz-dmac.c b/drivers/dma/sh/rz-dmac.c
+index 54f59462b9696..404af9b8a8f9d 100644
+--- a/drivers/dma/sh/rz-dmac.c
++++ b/drivers/dma/sh/rz-dmac.c
+@@ -377,7 +377,7 @@ static void rz_dmac_prepare_desc_for_memcpy(struct rz_dmac_chan *channel)
+ 	rz_dmac_set_dma_req_no(dmac, channel->index, dmac->info->default_dma_req_no);
+ 
+ 	channel->chcfg = chcfg;
+-	channel->chctrl = CHCTRL_STG | CHCTRL_SETEN;
++	channel->chctrl = CHCTRL_STG;
+ }
+ 
+ static void rz_dmac_prepare_descs_for_slave_sg(struct rz_dmac_chan *channel)
+@@ -428,7 +428,7 @@ static void rz_dmac_prepare_descs_for_slave_sg(struct rz_dmac_chan *channel)
+ 
+ 	rz_dmac_set_dma_req_no(dmac, channel->index, channel->mid_rid);
+ 
+-	channel->chctrl = CHCTRL_SETEN;
++	channel->chctrl = 0;
+ }
+ 
+ static void rz_dmac_xfer_desc(struct rz_dmac_chan *chan)

@@ -1,0 +1,37 @@
+From 4587db514def43e5a4054953e963be543c307fde Mon Sep 17 00:00:00 2001
+From: Geert Uytterhoeven <geert+renesas@glider.be>
+Date: Tue, 17 Nov 2026 13:50:25 +0200
+Subject: [PATCH 1759/2613] pinctrl: renesas: rzg2l: Fix type in
+ .pin_config_group_get() callback
+
+commit f246b6c2bdeca803364af9789309559e5274fa34 upstream.
+
+On 64-bit platforms, "unsigned long" is 64-bit.  Hence checking if all
+"unsigned long" configuration values are equal should be done using an
+"unsigned long" temporary.
+
+Signed-off-by: Geert Uytterhoeven <geert+renesas@glider.be>
+Reviewed-by: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Link: https://patch.msgid.link/6befae30f129daffd94f7a9507d874443e444a21.1777562725.git.geert+renesas@glider.be
+Signed-off-by: Claudiu Beznea <claudiu.beznea.uj@bp.renesas.com>
+Reviewed-by: Nobuhiro Iwamatsu <nobuhiro.iwamatsu.x90@mail.toshiba>
+Signed-off-by: Pavel Machek <pavel@nabladev.com>
+---
+ drivers/pinctrl/renesas/pinctrl-rzg2l.c | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/pinctrl/renesas/pinctrl-rzg2l.c b/drivers/pinctrl/renesas/pinctrl-rzg2l.c
+index 3f16b03c1ea1e..6fdffa2cf3ae8 100644
+--- a/drivers/pinctrl/renesas/pinctrl-rzg2l.c
++++ b/drivers/pinctrl/renesas/pinctrl-rzg2l.c
+@@ -1824,8 +1824,9 @@ static int rzg2l_pinctrl_pinconf_group_get(struct pinctrl_dev *pctldev,
+ 					   unsigned int group,
+ 					   unsigned long *config)
+ {
++	unsigned long prev_config = 0;
+ 	const unsigned int *pins;
+-	unsigned int i, npins, prev_config = 0;
++	unsigned int i, npins;
+ 	int ret;
+ 
+ 	ret = pinctrl_generic_get_group_pins(pctldev, group, &pins, &npins);

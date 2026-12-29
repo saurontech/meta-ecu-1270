@@ -1,0 +1,47 @@
+From c7fe2f55f8dba7634d708c9a65f9b1546ec9a0fc Mon Sep 17 00:00:00 2001
+From: "suricata.lu" <suricata.lu@gmail.com>
+Date: Wed, 16 Dec 2026 11:34:10 +0800
+Subject: [PATCH] serial: sh-sci: sync with v6.12.120-cip37
+
+CIP resolved a merge conflict in drivers/tty/serial/sh-sci.c by hand in
+0a62e89dfa3f. That resolution is not part of any patch in this folder,
+so the stable patch that conflicts with it is skipped.
+
+Make the file identical to v6.12.120-cip37 instead, so that later CIP
+patches to it apply. The vendor kernel does not modify this file.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ drivers/tty/serial/sh-sci.c | 8 ++++++--
+ 1 file changed, 6 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/tty/serial/sh-sci.c b/drivers/tty/serial/sh-sci.c
+index c2c743e77ea80..35ceefa1db315 100644
+--- a/drivers/tty/serial/sh-sci.c
++++ b/drivers/tty/serial/sh-sci.c
+@@ -3937,12 +3937,12 @@ static int sci_probe(struct platform_device *dev)
+ 	if (sp->port.fifosize > 1) {
+ 		ret = device_create_file(&dev->dev, &dev_attr_rx_fifo_trigger);
+ 		if (ret)
+-			return ret;
++			goto err_remove_port;
+ 
+ 		ret = device_create_file(&dev->dev, &dev_attr_rx_fifo_timeout);
+ 		if (ret) {
+ 			device_remove_file(&dev->dev, &dev_attr_rx_fifo_trigger);
+-			return ret;
++			goto err_remove_port;
+ 		}
+ 	}
+ 
+@@ -3952,6 +3952,10 @@ static int sci_probe(struct platform_device *dev)
+ 
+ 	sci_ports_in_use |= BIT(dev_id);
+ 	return 0;
++
++err_remove_port:
++	uart_remove_one_port(&sci_uart_driver, &sp->port);
++	return ret;
+ }
+ 
+ static int sci_suspend(struct device *dev)

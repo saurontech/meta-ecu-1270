@@ -1,0 +1,59 @@
+From 8b00f1c864467cc6e33e8cc0c4cc080481ebfe37 Mon Sep 17 00:00:00 2001
+From: Wolfram Sang <wsa+renesas@sang-engineering.com>
+Date: Wed, 11 Nov 2026 09:18:44 +0000
+Subject: [PATCH 1835/1852] rtc: rzn1: Disable controller before initialization
+
+commit a50f00cb87b1c69eb4a08ae5c79e9536da839dfd upstream.
+
+Datasheet says that the controller must be disabled before setting up
+either SUBU or SCMP. This did not matter so far because the driver only
+supported SUBU which was the default, too. It is good practice to follow
+datasheet recommendations, though. It will also be needed because SCMP
+mode will be added in a later patch.
+
+Signed-off-by: Wolfram Sang <wsa+renesas@sang-engineering.com>
+Reviewed-by: Miquel Raynal <miquel.raynal@bootlin.com>
+Link: https://lore.kernel.org/r/20250526095801.35781-7-wsa+renesas@sang-engineering.com
+Signed-off-by: Alexandre Belloni <alexandre.belloni@bootlin.com>
+Signed-off-by: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Signed-off-by: Nobuhiro Iwamatsu <nobuhiro.iwamatsu.x90@mail.toshiba>
+Reviewed-by: Pavel Machek <pavel@nabladev.com>
+---
+ drivers/rtc/rtc-rzn1.c | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/drivers/rtc/rtc-rzn1.c b/drivers/rtc/rtc-rzn1.c
+index 8aa42e433a04e..da5e3e973ac81 100644
+--- a/drivers/rtc/rtc-rzn1.c
++++ b/drivers/rtc/rtc-rzn1.c
+@@ -25,6 +25,7 @@
+ #define   RZN1_RTC_CTL0_SLSB_SUBU 0
+ #define   RZN1_RTC_CTL0_SLSB_SCMP BIT(4)
+ #define   RZN1_RTC_CTL0_AMPM BIT(5)
++#define   RZN1_RTC_CTL0_CEST BIT(6)
+ #define   RZN1_RTC_CTL0_CE BIT(7)
+ 
+ #define RZN1_RTC_CTL1 0x04
+@@ -377,6 +378,7 @@ static const struct rtc_class_ops rzn1_rtc_ops = {
+ static int rzn1_rtc_probe(struct platform_device *pdev)
+ {
+ 	struct rzn1_rtc *rtc;
++	u32 val;
+ 	int irq;
+ 	int ret;
+ 
+@@ -414,6 +416,14 @@ static int rzn1_rtc_probe(struct platform_device *pdev)
+ 	 * Ensure the clock counter is enabled.
+ 	 * Set 24-hour mode and possible oscillator offset compensation in SUBU mode.
+ 	 */
++	val = readl(rtc->base + RZN1_RTC_CTL0) & ~RZN1_RTC_CTL0_CE;
++	writel(val, rtc->base + RZN1_RTC_CTL0);
++	/* Wait 2-4 32k clock cycles for the disabled controller */
++	ret = readl_poll_timeout(rtc->base + RZN1_RTC_CTL0, val,
++				 !(val & RZN1_RTC_CTL0_CEST), 62, 123);
++	if (ret)
++		goto dis_runtime_pm;
++
+ 	writel(RZN1_RTC_CTL0_CE | RZN1_RTC_CTL0_AMPM | RZN1_RTC_CTL0_SLSB_SUBU,
+ 	       rtc->base + RZN1_RTC_CTL0);
+ 

@@ -1,0 +1,63 @@
+From 6fefde14a1af31e726e7baebae943cf651761cc9 Mon Sep 17 00:00:00 2001
+From: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Date: Mon, 2 Nov 2026 21:11:30 +0000
+Subject: [PATCH 0264/1852] memory: renesas-rpc-if: Use runtime PM autosuspend
+ after transfers
+
+commit c8d0e87bc2413c6a3f92c7130a4cbad51f8703da upstream.
+
+Replace pm_runtime_put() with pm_runtime_put_autosuspend() after manual
+transfers and direct memory-mapped read/write operations.
+
+Flash page programming may be performed as a sequence of closely spaced
+transfer operations. Calling pm_runtime_put() after each operation allows
+the runtime PM core to suspend the controller between successive
+transfers, introducing unnecessary suspend/resume cycles and potentially
+interrupting multi-step transfer sequences.
+
+Use pm_runtime_put_autosuspend() instead so the controller remains
+active while transfers continue, allowing it to suspend only after an
+idle period.
+
+Signed-off-by: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Tested-by: Wolfram Sang <wsa+renesas@sang-engineering.com>
+Link: https://patch.msgid.link/20260727103449.3188105-7-prabhakar.mahadev-lad.rj@bp.renesas.com
+Signed-off-by: Krzysztof Kozlowski <krzk@kernel.org>
+Signed-off-by: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Signed-off-by: Nobuhiro Iwamatsu <nobuhiro.iwamatsu.x90@mail.toshiba>
+Reviewed-by: Pavel Machek <pavel@nabladev.com>
+---
+ drivers/memory/renesas-rpc-if.c | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/drivers/memory/renesas-rpc-if.c b/drivers/memory/renesas-rpc-if.c
+index 7ea91f7d519e0..0b685979897a9 100644
+--- a/drivers/memory/renesas-rpc-if.c
++++ b/drivers/memory/renesas-rpc-if.c
+@@ -776,7 +776,7 @@ int rpcif_manual_xfer(struct device *dev)
+ 
+ 	ret = rpc->info->impl->manual_xfer(rpc);
+ 
+-	pm_runtime_put(dev);
++	pm_runtime_put_autosuspend(dev);
+ 
+ 	return ret;
+ }
+@@ -891,7 +891,7 @@ ssize_t rpcif_dirmap_read(struct device *dev, u64 offs, size_t len, void *buf)
+ 
+ 	read = rpc->info->impl->dirmap_read(rpc, offs, len, buf);
+ 
+-	pm_runtime_put(dev);
++	pm_runtime_put_autosuspend(dev);
+ 
+ 	return read;
+ }
+@@ -948,7 +948,7 @@ ssize_t xspi_dirmap_write(struct device *dev, u64 offs, size_t len, const void *
+ 		regmap_update_bits(xspi->regmap, XSPI_BMCTL1,
+ 				   XSPI_BMCTL1_MWRPUSH, XSPI_BMCTL1_MWRPUSH);
+ 
+-	pm_runtime_put(dev);
++	pm_runtime_put_autosuspend(dev);
+ 
+ 	return writebytes;
+ }

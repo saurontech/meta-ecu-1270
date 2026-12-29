@@ -1,0 +1,313 @@
+From 1b8fcfa7a2a186979d4518c3b9360d049ca8b7d6 Mon Sep 17 00:00:00 2001
+From: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Date: Mon, 9 Nov 2026 12:14:51 +0000
+Subject: [PATCH 1830/1852] arm64: dts: renesas: Add LCDC overlays for RZ/T2H
+ and RZ/N2H EVKs
+
+commit a720aed53ff387632ff80758272950ac49bfaa39 upstream.
+
+Add DT overlay support for enabling the DU/LCDC pipeline on the RZ/T2H
+and RZ/N2H evaluation kits when fitted with an ADV7513 HDMI transmitter
+on CN15/CN20.
+
+Share the common ADV7513 and LCDC pin configuration between the two
+overlays. Disable board functions whose pins are reassigned to LCDC,
+including the affected LEDs, SDHI0 on the RZ/T2H EVK, and I2C0 on the
+RZ/N2H EVK.
+
+Move the LED8 and LED9 preprocessor conditionals inside the node
+definitions so that the nodes remain present in the base DTS. This
+allows the LCDC overlays to reference and disable the LEDs when their
+pins are reassigned to display functions.
+
+Configure the LCDC data and clock pins with slew-rate setting 1 as
+recommended by the hardware manual. Use slew-rate setting 0 for the
+HSYNC, VSYNC and DE pins, as testing with the ADV7513 showed unstable
+display output and visible flicker when these synchronization signals
+were configured for fast slew rate.
+
+Signed-off-by: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Reviewed-by: Geert Uytterhoeven <geert+renesas@glider.be>
+Link: https://patch.msgid.link/20260819183829.3953529-3-prabhakar.mahadev-lad.rj@bp.renesas.com
+Signed-off-by: Geert Uytterhoeven <geert+renesas@glider.be>
+Signed-off-by: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
+Signed-off-by: Nobuhiro Iwamatsu <nobuhiro.iwamatsu.x90@mail.toshiba>
+Reviewed-by: Pavel Machek <pavel@nabladev.com>
+---
+ arch/arm64/boot/dts/renesas/Makefile          |  6 ++
+ .../renesas/r9a09g077m44-evk-cn15-lcdc.dtso   | 53 ++++++++++++++
+ .../renesas/r9a09g087m44-evk-cn20-lcdc.dtso   | 63 ++++++++++++++++
+ .../dts/renesas/r9a09g087m44-rzn2h-evk.dts    | 12 ++--
+ .../dts/renesas/rzt2h-n2h-evk-du-adv7513.dtsi | 72 +++++++++++++++++++
+ 5 files changed, 202 insertions(+), 4 deletions(-)
+ create mode 100644 arch/arm64/boot/dts/renesas/r9a09g077m44-evk-cn15-lcdc.dtso
+ create mode 100644 arch/arm64/boot/dts/renesas/r9a09g087m44-evk-cn20-lcdc.dtso
+ create mode 100644 arch/arm64/boot/dts/renesas/rzt2h-n2h-evk-du-adv7513.dtsi
+
+diff --git a/arch/arm64/boot/dts/renesas/Makefile b/arch/arm64/boot/dts/renesas/Makefile
+index 258966035b38e..5d48ad16dcc86 100644
+--- a/arch/arm64/boot/dts/renesas/Makefile
++++ b/arch/arm64/boot/dts/renesas/Makefile
+@@ -167,8 +167,14 @@ r9a09g057h44-rzv2h-evk-cn15-sd-dtbs := r9a09g057h44-rzv2h-evk.dtb rzv2-evk-cn15-
+ dtb-$(CONFIG_ARCH_R9A09G057) += r9a09g057h44-rzv2h-evk-cn15-sd.dtb
+ 
+ dtb-$(CONFIG_ARCH_R9A09G077) += r9a09g077m44-rzt2h-evk.dtb
++dtb-$(CONFIG_ARCH_R9A09G077) += r9a09g077m44-evk-cn15-lcdc.dtbo
++r9a09g077m44-rzt2h-evk-cn15-lcdc-dtbs := r9a09g077m44-rzt2h-evk.dtb r9a09g077m44-evk-cn15-lcdc.dtbo
++dtb-$(CONFIG_ARCH_R9A09G077) += r9a09g077m44-rzt2h-evk-cn15-lcdc.dtb
+ 
+ dtb-$(CONFIG_ARCH_R9A09G087) += r9a09g087m44-rzn2h-evk.dtb
++dtb-$(CONFIG_ARCH_R9A09G087) += r9a09g087m44-evk-cn20-lcdc.dtbo
++r9a09g087m44-rzn2h-evk-cn20-lcdc-dtbs := r9a09g087m44-rzn2h-evk.dtb r9a09g087m44-evk-cn20-lcdc.dtbo
++dtb-$(CONFIG_ARCH_R9A09G087) += r9a09g087m44-rzn2h-evk-cn20-lcdc.dtb
+ 
+ dtb-$(CONFIG_ARCH_RCAR_GEN3) += draak-ebisu-panel-aa104xd12.dtbo
+ dtb-$(CONFIG_ARCH_RCAR_GEN3) += salvator-panel-aa104xd12.dtbo
+diff --git a/arch/arm64/boot/dts/renesas/r9a09g077m44-evk-cn15-lcdc.dtso b/arch/arm64/boot/dts/renesas/r9a09g077m44-evk-cn15-lcdc.dtso
+new file mode 100644
+index 0000000000000..aaddfc1154d54
+--- /dev/null
++++ b/arch/arm64/boot/dts/renesas/r9a09g077m44-evk-cn15-lcdc.dtso
+@@ -0,0 +1,53 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * DT overlay for the RZ/T2H EVK with ADV7513 transmitter
++ * connected to DU enabled.
++ *
++ * Copyright (C) 2026 Renesas Electronics Corp.
++ */
++
++/dts-v1/;
++/plugin/;
++
++#include <dt-bindings/interrupt-controller/irq.h>
++
++#define RZT2H_IRQ8	24
++
++/*
++ * RZ/T2H LCDC configuration:
++ * ----------------------------------------------------------
++ * Function        Pin     SW Setting
++ * ----------------------------------------------------------
++ * LCDC_DATG0     P11_0, SW6[3]: OFF, SW6[4]: ON, SW6[5]: OFF
++ * LCDC_DATB1     P18_0, SW8[3]: OFF, SW8[4]: ON
++ * LCDC_DATB2     P18_1, SW8[1]: OFF, SW8[2]: ON
++ * IRQ8           P22_6, SW2[1]: ON, SW2[2]: OFF
++ */
++
++&{/leds/led-4} {
++	/* P18_0 is used for DU function LCDC_DATB1. */
++	status = "disabled";
++};
++
++&{/leds/led-5} {
++	/* P18_1 is used for DU function LCDC_DATB2. */
++	status = "disabled";
++};
++
++/*
++ * Disable SDHI0 as SW2 settings for eMMC/SD card conflict with DU pin
++ * settings.
++ */
++&sdhi0 {
++	status = "disabled";
++};
++
++#include "rzt2h-n2h-evk-du-adv7513.dtsi"
++
++&adv7513 {
++	interrupts-extended = <&icu RZT2H_IRQ8 IRQ_TYPE_LEVEL_LOW>;
++};
++
++&adv7513_irq_pins {
++	pinmux = <RZT2H_PORT_PINMUX(22, 6, 0x0)>; /* IRQ8 */
++};
+diff --git a/arch/arm64/boot/dts/renesas/r9a09g087m44-evk-cn20-lcdc.dtso b/arch/arm64/boot/dts/renesas/r9a09g087m44-evk-cn20-lcdc.dtso
+new file mode 100644
+index 0000000000000..9c9e4fc80363e
+--- /dev/null
++++ b/arch/arm64/boot/dts/renesas/r9a09g087m44-evk-cn20-lcdc.dtso
+@@ -0,0 +1,63 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * DT overlay for the RZ/N2H EVK with ADV7513 transmitter
++ * connected to DU enabled.
++ *
++ * Copyright (C) 2026 Renesas Electronics Corp.
++ */
++
++/dts-v1/;
++/plugin/;
++
++#include <dt-bindings/interrupt-controller/irq.h>
++
++#define RZN2H_IRQ5	21
++
++/*
++ * RZ/N2H LCDC configuration:
++ * ----------------------------------------------------------
++ * Function        Pin     SW Setting
++ * ----------------------------------------------------------
++ * LCDC_DATG0     P11_0, DSW12[3]: ON, DSW12[4]: OFF
++ * LCDC_DATG3     P14_3, DSW18[5]: OFF, DSW18[6]: ON, DSW19[3]: OFF, DSW19[4]: ON
++ * LCDC_DATG6     P14_6, DSW15[8]: ON, DSW15[9]: OFF, DSW15[10]: OFF
++ * LCDC_DATB2     P18_1, DSW18[9]: OFF, DSW18[10]: ON
++ * I2C_SCL1       P03_3, DSW7[1]: ON, DSW7[2]: OFF
++ * I2C_SDA1       P03_4, DSW7[3]: ON, DSW7[4]: OFF
++ * ------------------------------------------------
++ */
++
++&{/keys/key-1} {
++	/* P18_2 is used for DU function LCDC_DATB3. */
++	status = "disabled";
++};
++
++&{/leds/led-4} {
++	/* P18_1 is used for DU function LCDC_DATB2. */
++	status = "disabled";
++};
++
++&{/leds/led-7} {
++	/* P14_3 is used for DU function LCDC_DATG3. */
++	status = "disabled";
++};
++
++&{/leds/led-8} {
++	/* P14_6 is used for DU function LCDC_DATG6. */
++	status = "disabled";
++};
++
++&i2c0 {
++	/* P14_6 is used for DU function LCDC_DATG6. */
++	status = "disabled";
++};
++
++#include "rzt2h-n2h-evk-du-adv7513.dtsi"
++
++&adv7513 {
++	interrupts-extended = <&icu RZN2H_IRQ5 IRQ_TYPE_LEVEL_LOW>;
++};
++
++&adv7513_irq_pins {
++	pinmux = <RZT2H_PORT_PINMUX(14, 0, 0x0)>; /* IRQ5 */
++};
+diff --git a/arch/arm64/boot/dts/renesas/r9a09g087m44-rzn2h-evk.dts b/arch/arm64/boot/dts/renesas/r9a09g087m44-rzn2h-evk.dts
+index cd46acb3869d7..33e0d270a67b0 100644
+--- a/arch/arm64/boot/dts/renesas/r9a09g087m44-rzn2h-evk.dts
++++ b/arch/arm64/boot/dts/renesas/r9a09g087m44-rzn2h-evk.dts
+@@ -157,8 +157,8 @@ led-7 {
+ 			function-enumerator = <8>;
+ 		};
+ 
+-#if LED8
+ 		led-8 {
++#if LED8
+ 			/*
+ 			 * USER_LED0
+ 			 * DSW15[8]: OFF, DSW15[9]: OFF, DSW15[10]: ON
+@@ -167,11 +167,13 @@ led-8 {
+ 			color = <LED_COLOR_ID_GREEN>;
+ 			function = LED_FUNCTION_DEBUG;
+ 			function-enumerator = <0>;
+-		};
++#else
++			status = "disabled";
+ #endif
++		};
+ 
+-#if LED9
+ 		led-9 {
++#if LED9
+ 			/*
+ 			 * USER_LED1
+ 			 * DSW15[5]: OFF, DSW15[6]: ON
+@@ -180,8 +182,10 @@ led-9 {
+ 			color = <LED_COLOR_ID_GREEN>;
+ 			function = LED_FUNCTION_DEBUG;
+ 			function-enumerator = <1>;
+-		};
++#else
++			status = "disabled";
+ #endif
++		};
+ 
+ 		led-10 {
+ 			/*
+diff --git a/arch/arm64/boot/dts/renesas/rzt2h-n2h-evk-du-adv7513.dtsi b/arch/arm64/boot/dts/renesas/rzt2h-n2h-evk-du-adv7513.dtsi
+new file mode 100644
+index 0000000000000..d0242dc551610
+--- /dev/null
++++ b/arch/arm64/boot/dts/renesas/rzt2h-n2h-evk-du-adv7513.dtsi
+@@ -0,0 +1,72 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * DT overlay common parts for the RZ/{T2H/N2H} EVKs with ADV7513
++ * transmitter connected to DU enabled.
++ *
++ * Copyright (C) 2026 Renesas Electronics Corp.
++ */
++
++#include <dt-bindings/pinctrl/renesas,r9a09g077-pinctrl.h>
++
++#define ADV7513_PARENT_I2C i2c1
++#include "rz-smarc-du-adv7513.dtsi"
++
++&pinctrl {
++	du_pins: du-group {
++		du-data-pins {
++			pinmux = <RZT2H_PORT_PINMUX(10, 0, 0x28)>, /* LCDC_DATR0 */
++				 <RZT2H_PORT_PINMUX(10, 1, 0x28)>, /* LCDC_DATR1 */
++				 <RZT2H_PORT_PINMUX(10, 2, 0x28)>, /* LCDC_DATR2 */
++				 <RZT2H_PORT_PINMUX(10, 3, 0x28)>, /* LCDC_DATR3 */
++				 <RZT2H_PORT_PINMUX(10, 4, 0x28)>, /* LCDC_DATR4 */
++				 <RZT2H_PORT_PINMUX(10, 5, 0x28)>, /* LCDC_DATR5 */
++				 <RZT2H_PORT_PINMUX(10, 6, 0x28)>, /* LCDC_DATR6 */
++				 <RZT2H_PORT_PINMUX(10, 7, 0x28)>, /* LCDC_DATR7 */
++				 <RZT2H_PORT_PINMUX(11, 0, 0x28)>, /* LCDC_DATG0 */
++				 <RZT2H_PORT_PINMUX(14, 1, 0x28)>, /* LCDC_DATG1 */
++				 <RZT2H_PORT_PINMUX(14, 2, 0x28)>, /* LCDC_DATG2 */
++				 <RZT2H_PORT_PINMUX(14, 3, 0x28)>, /* LCDC_DATG3 */
++				 <RZT2H_PORT_PINMUX(14, 4, 0x28)>, /* LCDC_DATG4 */
++				 <RZT2H_PORT_PINMUX(14, 5, 0x28)>, /* LCDC_DATG5 */
++				 <RZT2H_PORT_PINMUX(14, 6, 0x28)>, /* LCDC_DATG6 */
++				 <RZT2H_PORT_PINMUX(17, 6, 0x28)>, /* LCDC_DATG7 */
++				 <RZT2H_PORT_PINMUX(17, 7, 0x28)>, /* LCDC_DATB0 */
++				 <RZT2H_PORT_PINMUX(18, 0, 0x28)>, /* LCDC_DATB1 */
++				 <RZT2H_PORT_PINMUX(18, 1, 0x28)>, /* LCDC_DATB2 */
++				 <RZT2H_PORT_PINMUX(18, 2, 0x28)>, /* LCDC_DATB3 */
++				 <RZT2H_PORT_PINMUX(18, 3, 0x28)>, /* LCDC_DATB4 */
++				 <RZT2H_PORT_PINMUX(18, 4, 0x28)>, /* LCDC_DATB5 */
++				 <RZT2H_PORT_PINMUX(18, 5, 0x28)>, /* LCDC_DATB6 */
++				 <RZT2H_PORT_PINMUX(18, 6, 0x28)>; /* LCDC_DATB7 */
++			drive-strength-microamp = <11800>;
++			slew-rate = <1>;
++		};
++
++		du-clk-pins {
++			pinmux = <RZT2H_PORT_PINMUX(9, 4, 0x28)>; /* LCDC_CLK */
++			drive-strength-microamp = <11800>;
++			slew-rate = <1>;
++		};
++
++		du-sync-pins {
++			pinmux = <RZT2H_PORT_PINMUX(9, 5, 0x28)>, /* LCDC_HSYNC */
++				 <RZT2H_PORT_PINMUX(9, 6, 0x28)>; /* LCDC_VSYNC */
++			drive-strength-microamp = <11800>;
++			slew-rate = <0>;
++		};
++
++		du-de-pins {
++			pinmux = <RZT2H_PORT_PINMUX(9, 7, 0x28)>; /* LCDC_DE */
++			drive-strength-microamp = <11800>;
++			slew-rate = <0>;
++		};
++	};
++
++	adv7513_irq_pins: adv7513-irq-pins {
++	};
++};
++
++&adv7513 {
++	pinctrl-0 = <&adv7513_irq_pins>;
++	pinctrl-names = "default";
++};
